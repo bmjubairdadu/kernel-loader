@@ -10,8 +10,8 @@
       "variant": "rt",
       "label": "4.9.337",
       "file": "RT/4.9.337.ko",
-      "sha256": "9f1fa7c6146038a54e30331b9cb7cbf72c543a7985ce84f8b0d9116384b73767",
-      "size": 36616
+      "sha256": "0afb993e595f988aa05ae1b7ff1c6a679b0b9aaeaa98492a26d542d55992139f",
+      "size": 33736
     },
     {
       "kernel": "4.19.325-cip136-st20-Kuroha",
