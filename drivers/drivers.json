@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "count": 17,
-  "generated_at": "2026-11-28T20:11:16Z",
-  "updated": "2026-11-28T20:11:16Z",
+  "generated_at": "2026-11-29T08:31:15Z",
+  "updated": "2026-11-29T08:31:15Z",
   "drivers": [
     {
       "kernel": "4.9.337-DaisyForGaming",
@@ -10,8 +10,8 @@
       "variant": "rt",
       "label": "4.9.337",
       "file": "RT/4.9.337.ko",
-      "sha256": "10b24692bd96cdac1121be186235c7b7761a9d4c15929147a52d4574b923466c",
-      "size": 35536
+      "sha256": "42512c504617d10be5d0756eddec2c3640c10f23aeef261146340dce39aa5a8a",
+      "size": 33712
     },
     {
       "kernel": "4.19.325-cip136-st20-Kuroha",
