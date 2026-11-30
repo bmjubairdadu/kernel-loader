@@ -1,8 +1,8 @@
 {
     "schema":  1,
     "count":  17,
-    "generated_at":  "2026-11-30T13:04:29Z",
-    "updated":  "2026-11-30T13:04:29Z",
+    "generated_at":  "2026-11-30T13:04:44Z",
+    "updated":  "2026-11-30T13:04:44Z",
     "drivers":  [
                     {
                         "kernel":  "4.9.337-DaisyForGaming",
@@ -12,9 +12,9 @@
                         "file":  "RT/4.9.337.ko",
                         "sha256":  "4b438c7ceac172c08343d253771e0db97601a2cb5a21148610b1690660abc843",
                         "size":  22552,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "4.19.325-cip136-st20-Kuroha",
@@ -24,9 +24,9 @@
                         "file":  "RT/4.19.325.ko",
                         "sha256":  "4d1ee9e1d8d6ab95d8fe94efed4cf8181b82a9cc28f8b37b6a2c420eff6dce18",
                         "size":  18864,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "4.19.191-g216400aba14e-dirty",
@@ -36,9 +36,9 @@
                         "file":  "RT/4.19.191.ko",
                         "sha256":  "ad9569efeb4adddd20bcee07b343f046eafc368fdb3c7a712d11df3bb2f2d741",
                         "size":  18008,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "6.12.58-android16-6-g32fc8147b5dc-4k",
@@ -48,9 +48,9 @@
                         "file":  "RT/6.12.58.ko",
                         "sha256":  "30b097343e71450bdc16f789278a9fe3e3b3e38b0546c50feb4f0012aefd964d",
                         "size":  36584,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "4.19.157-perf-27940246-abA235FXXS4DXA5",
@@ -60,9 +60,9 @@
                         "file":  "RT/4.19.157.ko",
                         "sha256":  "33aec92459237ac058b156326884fb41312356588c5c2fdc895dc4fc57e4b6d6",
                         "size":  23400,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "4.14.186-perf-g14b9756acb79",
@@ -72,9 +72,9 @@
                         "file":  "RT/4.14.186.ko",
                         "sha256":  "f07417637a06987c8757c24ae098c5e5b428f3c2127fbc7cea184c4255750f00",
                         "size":  25432,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "4.14.186-g7c18952d3c68",
@@ -84,9 +84,9 @@
                         "file":  "RT/4.14.186a.ko",
                         "sha256":  "d45d87c7967bc3de05625685480348f1d5cf050c5d893c7935f31500c11c00b0",
                         "size":  19928,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "4.19.191-perf-g3e5cdb36e3e4",
@@ -96,9 +96,9 @@
                         "file":  "RT/4.19.191a.ko",
                         "sha256":  "00f841f4c5bd337aaca2b71f0688b7e4160955d6b98335ecc3a11e64df93fab6",
                         "size":  31552,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "4.9.309-Chidori-Kernel",
@@ -108,9 +108,9 @@
                         "file":  "RT/4.9.309.ko",
                         "sha256":  "cb5c22b765b4489872413061afa180821084662dce06b23205a51181534eea17",
                         "size":  24424,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "4.19.191+",
@@ -120,9 +120,9 @@
                         "file":  "RT/4.19.191b.ko",
                         "sha256":  "a5d9bace78bd6ecd77e58ac00467c69e1021a8242a059d2ebaf4215f74c283b7",
                         "size":  25104,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "6.12.69-android16-6-g014ca48a80ee-ab15889839-4k",
@@ -132,9 +132,9 @@
                         "file":  "RT/6.12.69.ko",
                         "sha256":  "542b5b99f781b974460b4b7d6727e78d43715b2ac8ed6bdac8c09fd5e0b692e5",
                         "size":  46376,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "5.10.209-android12-9-g083d7dda3195-ab1749095836",
@@ -144,9 +144,9 @@
                         "file":  "RT/5.10.209.ko",
                         "sha256":  "486cff310387fe8ca690dd9c0822fd1003e942a38a42a4e3a2e26aa916d6da2c",
                         "size":  50856,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "5.4.254-android12-9-g0b4c88190d9d-ab1599",
@@ -156,9 +156,9 @@
                         "file":  "RT/5.4.254.ko",
                         "sha256":  "c45eb69b862bd287f5ea8aa1ac784f3b882e4e007b7077d98395abe330fa2653",
                         "size":  42104,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "6.6.143-android15-8-gb8513f17292f-4k",
@@ -168,9 +168,9 @@
                         "file":  "RT/6.6.143.ko",
                         "sha256":  "f629971fbdd49f55c175942d7ca2c4e8bc43116794362f987bbb1e4cfa2dba29",
                         "size":  38728,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "4.19.191-g5048da07dcbc-dirty",
@@ -180,9 +180,9 @@
                         "file":  "RT/4.19.191c.ko",
                         "sha256":  "042ed103c770d320b6878c234c738313cee0b1435bb98a47d517a6277bd14cd0",
                         "size":  24752,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "4.19.157-perf-g1a6087bc0325-dirty",
@@ -192,9 +192,9 @@
                         "file":  "RT/4.19.157a.ko",
                         "sha256":  "b1abff31c692b1c03a27c8b1dcc4d147733d1bd9cb2ea54d6115a54658415fd9",
                         "size":  23192,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "4.19.127-perf-g7288046673d5",
@@ -204,9 +204,9 @@
                         "file":  "RT/4.19.127.ko",
                         "sha256":  "c4fc72305a7185d3af01ad96d1efac3129b1d0bc9e780bddf73908083aeddca9",
                         "size":  24984,
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     }
                 ],
     "kill_reboot_drivers":  [
