@@ -4,6 +4,12 @@ All notable changes are documented here.
 
 ---
 
+## [7.0] — 2026-11-30 (tag `v7.0` / `versionCode 70`)
+- **Driver Freeze / Unfreeze Remote Control (`user_control.bat`):** Manage active vs. frozen drivers on `origin/drivers` without deleting entries from the database, supporting **Normal Freeze**, **Freeze & Restart**, and one-click **Unfreeze**.
+- **Non-Dismissible Developer Contact Popup with Official Logos:** Frozen-driver devices display a non-closable dialog with the selected reason and official WhatsApp & Telegram buttons opening the developer's inbox directly.
+- **Purple Status & IP Auto-Localized Popup:** Shows `Driver is Freezed` in purple above LOAD (preserving `Not Supported` for unsupported kernels) and automatically translates the popup UI and freeze reasons based on the user's IP country (e.g. Bangla for Bangladesh).
+- **Enhanced .ko Driver Verification & Polling:** Excludes standard Android `/dev` nodes (`binder`, `random`, etc.), polls 10x100ms for newly created random character nodes, and validates `0x803` IOCTL handshake cleanly.
+
 ## [6.7] — 2026-11-24 (tag `v6.7` / `versionCode 67`)
 - **Phonotactic Syllable Dynamic Node Engine:** Implemented systematic 6-character pronounceable system-style device nodes (`C-V-C-C-V-C` pattern in pure lowercase `[a-z]`, zero underscores, zero uppercase, zero numbers) generating over 1.6 million authentic system-like identifiers.
 - **Universal Multi-Kernel Stealth Architecture:**

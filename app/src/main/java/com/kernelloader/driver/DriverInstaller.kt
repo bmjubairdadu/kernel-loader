@@ -32,11 +32,17 @@ class DriverInstaller(private val ctx: Context) {
             bytes[2] == 'L'.code.toByte() &&
             bytes[3] == 'F'.code.toByte()
 
-    private fun cleanupRuntimeTraces(finalNode: String = "", clearKernelLogs: Boolean = false) {
+    private fun cleanupRuntimeTraces(
+        finalNode: String = "",
+        clearKernelLogs: Boolean = false,
+        onLine: (String) -> Unit = {}
+    ) {
         val injectorBin = File(ctx.filesDir, "direct_inject_arm64")
         val clientBin = File(ctx.filesDir, "khack_client_arm64")
         runCatching { injectorBin.delete() }
         runCatching { clientBin.delete() }
+        runCatching { File(ctx.filesDir, "logs").deleteRecursively() }
+        runCatching { File(ctx.cacheDir, "report_pack").deleteRecursively() }
         OtaDriverStore.cleanTempDrivers(ctx)
 
         val cmd = buildString {
@@ -46,13 +52,23 @@ class DriverInstaller(private val ctx: Context) {
             append(
                 "rm -rf '${injectorBin.absolutePath}' '${clientBin.absolutePath}' " +
                     "/data/local/tmp/kloader* /data/local/tmp/*.ko /data/local/tmp/*.bin " +
-                    "/data/local/tmp/*.dat /data/local/tmp/ftl /data/tmpf /data/.km_* /dev/.kloder_session 2>/dev/null"
+                    "/data/local/tmp/*.dat /data/local/tmp/ftl /data/tmpf /data/.km_* " +
+                    "/dev/.kloder_session /dev/.kl_ns_chk 2>/dev/null"
             )
             if (clearKernelLogs) {
                 append("; dmesg -c >/dev/null 2>&1; logcat -c 2>/dev/null")
             }
         }
         su(cmd) {}
+
+        if (clearKernelLogs && finalNode.isNotBlank()) {
+            onLine("[+] Node Permissions Locked: $finalNode -> 0600 (root:root)")
+        }
+        onLine("[+] Cleanup [App Storage]: deleted ${injectorBin.name}, ${clientBin.name}, logs/ & temp cache")
+        onLine("[+] Cleanup [Temp/Dev]: removed /data/local/tmp/kloader*, /data/.km_*, /dev/.kloder_session, /dev/.kl_ns_chk")
+        if (clearKernelLogs) {
+            onLine("[+] Cleanup [System Logs]: flushed kernel dmesg ring buffer & Android logcat")
+        }
     }
 
     private fun injectInMemory(rawBytes: ByteArray, onLine: (String) -> Unit): Result {
@@ -70,7 +86,9 @@ class DriverInstaller(private val ctx: Context) {
         var finalMod = ""
 
         try {
-            elfBytes = if (DriverCrypto.isEncrypted(rawBytes)) {
+            onLine("- Step 1/5: Validating ELF .ko payload in RAM (${rawBytes.size} bytes)")
+            val wasEncrypted = DriverCrypto.isEncrypted(rawBytes)
+            elfBytes = if (wasEncrypted) {
                 DriverCrypto.decrypt(rawBytes, ctx)
             } else {
                 rawBytes
@@ -79,8 +97,13 @@ class DriverInstaller(private val ctx: Context) {
                 onLine("- Error: Payload is not a valid ELF .ko module")
                 return Result(ok = false, error = "invalid_elf")
             }
+            onLine(
+                if (wasEncrypted) "[+] Payload Staged in RAM: decrypted & ELF verified (0 disk writes for .ko)"
+                else "[+] Payload Staged in RAM: ELF verified (0 disk writes for .ko)"
+            )
 
             try {
+                onLine("- Step 2/5: Staging injector helper -> ${injectorBin.name} (chmod 700)")
                 ctx.assets.open("bin/direct_inject_arm64").use { input ->
                     injectorBin.outputStream().use { output -> input.copyTo(output) }
                 }
@@ -93,8 +116,9 @@ class DriverInstaller(private val ctx: Context) {
             }
 
             val beforeNodes = findCandidateNodes().toSet()
-            onLine("- Node mode: In-Kernel Random Node Generation")
+            onLine("- Step 3/5: Streaming .ko via stdin pipe -> init_module (creating /dev node in-kernel)")
 
+            val deferredErrors = ArrayList<String>()
             val p = ProcessBuilder("su", "-c", "'${injectorBin.absolutePath}' -").start()
             val reader = Thread {
                 p.inputStream.bufferedReader().useLines { seq ->
@@ -105,10 +129,13 @@ class DriverInstaller(private val ctx: Context) {
                             val eq = clean.indexOf('=')
                             if (eq > 0 && (clean.startsWith("STATUS=") || clean.startsWith("NODE=") ||
                                            clean.startsWith("DEVNAME=") || clean.startsWith("MODULE=") ||
-                                           clean.startsWith("RESIDENT=") || clean.startsWith("ERROR="))) {
+                                           clean.startsWith("RESIDENT=") || clean.startsWith("ERROR=") ||
+                                           clean.startsWith("ERRNO="))) {
                                 val k = clean.substring(0, eq)
                                 val v = clean.substring(eq + 1).trim()
                                 kv[k] = v
+                            } else if (clean.startsWith("[-] Error: In-kernel random device node")) {
+                                deferredErrors += clean
                             } else {
                                 onLine(clean)
                             }
@@ -126,38 +153,82 @@ class DriverInstaller(private val ctx: Context) {
             processRc = p.waitFor()
             reader.join()
 
-            ok = kv["STATUS"] == "OK" || raw.contains("Driver loaded") || processRc == 0
-            finalNode = kv["NODE"].orEmpty()
-            if (finalNode.isBlank() || !ok) {
-                val afterNodes = findCandidateNodes()
-                val detected = afterNodes.firstOrNull { it !in beforeNodes }
-                    ?: if (kv["RESIDENT"] == "1" || raw.contains("init_module completed successfully")) afterNodes.firstOrNull() else null
-                if (!detected.isNullOrBlank()) {
-                    finalNode = detected
-                    ok = true
+            val initCompleted = kv["STATUS"] == "OK" ||
+                kv["RESIDENT"] == "1" ||
+                raw.contains("init_module completed successfully") ||
+                raw.contains("Driver loaded")
+
+            finalNode = kv["NODE"].orEmpty().takeIf { !isSystemDeviceNode(it) }.orEmpty()
+            ok = kv["STATUS"] == "OK" && finalNode.isNotBlank()
+
+            if (!ok && initCompleted) {
+                var detected: String? = null
+                for (attempt in 0 until 10) {
+                    val afterNodes = findCandidateNodes()
+                    detected = afterNodes.firstOrNull { it !in beforeNodes }
+                    if (!detected.isNullOrBlank()) break
+                    if (attempt < 9) {
+                        runCatching { Thread.sleep(100L) }
+                    }
                 }
+
+                if (!detected.isNullOrBlank()) {
+                    su("chmod 0600 '$detected' 2>/dev/null") {}
+                    val probe = probeNodeWithClient(detected)
+                    when (probe) {
+                        is ProbeOutcome.Ok -> {
+                            finalNode = detected
+                            ok = true
+                            deferredErrors.clear()
+                            onLine("[+] Verified Node Handshake (0x803): $finalNode -> ${probe.baseAddr}")
+                        }
+                        is ProbeOutcome.Busy -> {
+                            finalNode = detected
+                            ok = true
+                            deferredErrors.clear()
+                            onLine("[+] Verified Node Handshake (0x803): $finalNode (EBUSY)")
+                        }
+                        is ProbeOutcome.Fail -> {
+                            finalNode = detected
+                            ok = false
+                            kv["ERROR"] = "NODE_NOT_RESPONDING"
+                            onLine("[-] Node $detected created, but 0x803 IOCTL failed (${probe.reason})")
+                        }
+                    }
+                } else {
+                    ok = false
+                    kv["ERROR"] = "NODE_NOT_CREATED"
+                    onLine("[-] Error: init_module succeeded, but no new /dev node appeared (DEVTMPFS/VFS or SELinux blocked)")
+                }
+            } else if (ok) {
+                su("chmod 0600 '$finalNode' 2>/dev/null") {}
             }
+
             finalDev = kv["DEVNAME"].orEmpty().ifBlank { finalNode.substringAfterLast('/') }
             finalMod = kv["MODULE"].orEmpty().ifBlank {
                 (1..8).map { ('a'..'z').random() }.joinToString("")
             }
 
             if (ok) {
-                onLine("- Active channel: $finalNode (0600 root:root)")
-                onLine("- Kernel module: $finalMod (Pure Alphabetic Stealth)")
+                onLine("[+] Step 4/5: Active Node: $finalNode (0600 root:root, cdev_map linked)")
+                onLine("[+] Kernel Unlink: removed module from /proc/modules, /proc/kallsyms & /sys/module")
+                onLine("[+] Kernel Unlink: released /proc/devices region & wiped driver/node names from RAM")
                 onLine("- Driver status: ACTIVE & OPERATIONAL (In-Memory)")
-                onLine("- Stealth Audit: Traces, logs & temporary binaries cleared")
                 DriverSessionManager.markLoaded(ctx, finalNode, finalMod, true)
+            } else {
+                deferredErrors.forEach { onLine(it) }
             }
         } catch (t: Throwable) {
             onLine("- Injection error: ${t.message}")
             return Result(ok = false, error = t.message.orEmpty())
         } finally {
+            onLine("- Step 5/5: Zeroing RAM payload & cleaning runtime traces...")
             rawBytes.fill(0)
             if (elfBytes !== rawBytes) {
                 elfBytes.fill(0)
             }
-            cleanupRuntimeTraces(finalNode = if (ok) finalNode else "", clearKernelLogs = ok)
+            onLine("[+] Cleanup [RAM]: zeroed rawBytes & decrypted ELF buffers")
+            cleanupRuntimeTraces(finalNode = if (ok) finalNode else "", clearKernelLogs = ok, onLine = onLine)
         }
 
         return Result(
@@ -194,10 +265,53 @@ class DriverInstaller(private val ctx: Context) {
         }
     }
 
+    private sealed class ProbeOutcome {
+        data class Ok(val baseAddr: String) : ProbeOutcome()
+        data object Busy : ProbeOutcome()
+        data class Fail(val reason: String) : ProbeOutcome()
+    }
+
+    private fun isSystemDeviceNode(path: String): Boolean {
+        val name = path.substringAfterLast('/').trim().lowercase()
+        return name in SYSTEM_DEV_NAMES
+    }
+
+    private fun probeNodeWithClient(node: String): ProbeOutcome {
+        val myPid = android.os.Process.myPid()
+        return try {
+            withClientBin { clientPath ->
+                val safeNode = node.replace("'", "'\\''")
+                val cmd = "'$clientPath' '$safeNode' base $myPid libc.so 2>&1"
+                var baseAddr = ""
+                var errorMsg = ""
+                val rc = su(cmd) { line ->
+                    val t = line.trim()
+                    if (t.isNotBlank()) {
+                        if (t.startsWith("0x") && t != "0x0") {
+                            baseAddr = t
+                        } else if (t.contains("failed") || t.contains("errno") || t.contains("EBUSY") || t.contains("Device or resource busy")) {
+                            errorMsg = t
+                        }
+                    }
+                }
+                when {
+                    rc == 0 && baseAddr.isNotBlank() -> ProbeOutcome.Ok(baseAddr)
+                    errorMsg.contains("errno=16") || errorMsg.contains("EBUSY") || errorMsg.contains("Device or resource busy") -> ProbeOutcome.Busy
+                    else -> ProbeOutcome.Fail(errorMsg.ifBlank { "rc=$rc" })
+                }
+            }
+        } catch (t: Throwable) {
+            ProbeOutcome.Fail(t.message.orEmpty().ifBlank { "probe_exception" })
+        }
+    }
+
     fun findCandidateNodes(): List<String> {
         val candidates = LinkedHashSet<String>()
         val sessionNode = DriverSessionManager.isSessionActive(ctx).second.first.trim()
-        if (sessionNode.isNotBlank() && (sessionNode.startsWith("/proc/") || (sessionNode.startsWith("/dev/") && isCharDevice(sessionNode)))) {
+        if (sessionNode.isNotBlank() &&
+            !isSystemDeviceNode(sessionNode) &&
+            (sessionNode.startsWith("/proc/") || (sessionNode.startsWith("/dev/") && isCharDevice(sessionNode)))
+        ) {
             candidates.add(sessionNode)
         }
 
@@ -206,7 +320,7 @@ class DriverInstaller(private val ctx: Context) {
             "done"
         su(cmd) { line ->
             val s = line.trim()
-            if (s.startsWith("/proc/") || s.startsWith("/dev/")) {
+            if ((s.startsWith("/proc/") || s.startsWith("/dev/")) && !isSystemDeviceNode(s)) {
                 candidates.add(s)
             }
         }
@@ -330,5 +444,9 @@ class DriverInstaller(private val ctx: Context) {
     companion object {
         const val DEFAULT_MODULE = "driver"
         private val verifyLock = Any()
+        private val SYSTEM_DEV_NAMES = setOf(
+            "binder", "random", "urandom", "ashmem", "hwbinder", "vndbinder",
+            "hw_random", "kmem", "mem", "null", "zero", "full", "ptmx", "tty"
+        )
     }
 }

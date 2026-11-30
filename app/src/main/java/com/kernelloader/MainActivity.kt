@@ -35,8 +35,9 @@ class TaskClearService : Service() {
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
-        DriverViewModel.performStealthCleanupAndExit(applicationContext)
-        stopSelf()
+        DriverViewModel.performStealthCleanupAndExit(applicationContext) {
+            stopSelf()
+        }
     }
 }
 

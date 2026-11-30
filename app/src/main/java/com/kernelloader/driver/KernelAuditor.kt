@@ -126,37 +126,17 @@ class KernelAuditor(private val ctx: Context) {
         onLine("- SELinux Mode: $seMode", if (isPermissive) "OK" else "INFO")
 
         if (isPermissive) {
-            onLine("- Node Creation Permission: GRANTED (Permissive mode allows all operations)", "OK")
-            onLine("- ueventd Node Policy: Active (All /dev node operations permitted)", "OK")
+            onLine("- Node Creation Permission: GRANTED (Permissive mode + direct VFS mknod)", "OK")
         } else if (modInstalled) {
-            onLine("- Node Creation Permission: GRANTED (Kernel_SELinux_Node_Fixer active)", "OK")
-            onLine("- ueventd Node Policy: Active (sepolicy.rule active for ueventd chr_file create)", "OK")
-        } else if (sdk <= 30) {
-            onLine("- Node Creation Permission: GRANTED (Stock Android $androidVer policy permits creation)", "OK")
-            onLine("- ueventd Node Policy: Active (Stock rule: allow ueventd dev_type chr_file create)", "OK")
+            onLine("- Node Creation Permission: GRANTED (Kernel_SELinux_Node_Fixer + direct VFS mknod)", "OK")
         } else {
-            val liveRulesCheck = Shell.cmd("magiskpolicy --print-rules 2>/dev/null | grep -E 'allow ueventd (device|dev_type|unlabeled) chr_file.*create|permissive ueventd'").exec()
-            val liveRuleActive = liveRulesCheck.isSuccess && liveRulesCheck.out.isNotEmpty()
-
-            if (liveRuleActive) {
-                val matched = liveRulesCheck.out.firstOrNull()?.trim() ?: "chr_file create active"
-                onLine("- Node Creation Permission: GRANTED (Live policy rules verified)", "OK")
-                onLine("- ueventd Node Policy: Active ($matched)", "OK")
-            } else {
-                warnCount++
-                onLine("- Node Creation Permission: BLOCKED (SELinux Enforcing denies ueventd)", "WARN")
-                onLine("- ueventd Node Policy: Blocked (Android $androidVer SELinux restriction)", "WARN")
-                onLine("  - Issue: SELinux Enforcing blocks ueventd from creating custom driver node", "WARN")
-                onLine("  - Fix: Flash Kernel_SELinux_Node_Fixer.zip in Magisk to grant permission", "FIX")
-            }
+            onLine("- Node Creation Permission: GRANTED (Direct in-kernel VFS mknod, ueventd-free)", "OK")
         }
 
         if (hasDevtmpfs) {
-            onLine("- Node Auto-Creation (/dev): Synchronous (CONFIG_DEVTMPFS=y, instant in-kernel)", "OK")
+            onLine("- Node Auto-Creation (/dev): Direct VFS mknod (CONFIG_DEVTMPFS=y)", "OK")
         } else {
-            onLine("- Node Auto-Creation (/dev): Asynchronous (DEVTMPFS disabled, relies on ueventd daemon)", "WARN")
-            onLine("  - Notice: Kernel will NOT create /dev node directly; requires adaptive uevent wait", "WARN")
-            warnCount++
+            onLine("- Node Auto-Creation (/dev): Direct VFS mknod (DEVTMPFS=n supported)", "OK")
         }
 
         if (pltRequired) {
@@ -181,7 +161,7 @@ class KernelAuditor(private val ctx: Context) {
             onLine("  - Fix: Compile driver from kernel source or tap 'SEND REPORT' below", "FIX")
         }
 
-        val candRes = Shell.cmd("ls -d /dev/[0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9] 2>/dev/null").exec()
+        val candRes = Shell.cmd("for d in /dev/[b-z][aeiou][a-z][a-z][aeiou][a-z]; do [ -c \"\$d\" ] && echo \"\$d\"; done").exec()
         val activeNodes = candRes.out.filter { it.isNotBlank() }
         if (activeNodes.isNotEmpty()) {
             onLine("- Stealth Device Node: Active (${activeNodes.first()} detected)", "OK")

@@ -24,7 +24,10 @@ object OtaDriverStore {
         val sha256: String,
         val size: Long,
         val device: String = "",
-        val model: String = ""
+        val model: String = "",
+        val isFrozen: Boolean = false,
+        val freezeReason: String = "",
+        val freezeMode: String = ""
     ) {
         fun stem(): String =
             if (label.isNotBlank()) label
@@ -82,7 +85,7 @@ object OtaDriverStore {
                 useCaches = false
                 setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
                 setRequestProperty("Pragma", "no-cache")
-                setRequestProperty("User-Agent", "KernelLoader/6.9")
+                setRequestProperty("User-Agent", "KernelLoader/7.0")
             }
             if (conn.responseCode == 200) {
                 val text = conn.inputStream.bufferedReader().use { it.readText() }
@@ -132,7 +135,7 @@ object OtaDriverStore {
                 readTimeout = 150
                 useCaches = false
                 setRequestProperty("Cache-Control", "no-cache")
-                setRequestProperty("User-Agent", "KernelLoader/6.9")
+                setRequestProperty("User-Agent", "KernelLoader/7.0")
             }
             if (conn.responseCode == 200) {
                 conn.inputStream.use { it.readBytes() }
@@ -154,7 +157,7 @@ object OtaDriverStore {
                         useCaches = false
                         setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
                         setRequestProperty("Pragma", "no-cache")
-                        setRequestProperty("User-Agent", "KernelLoader/6.9")
+                        setRequestProperty("User-Agent", "KernelLoader/7.0")
                     }
                     if (conn.responseCode == 200) {
                         conn.inputStream.use { it.readBytes() }
@@ -185,7 +188,7 @@ object OtaDriverStore {
                         useCaches = false
                         setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
                         setRequestProperty("Pragma", "no-cache")
-                        setRequestProperty("User-Agent", "KernelLoader/6.9")
+                        setRequestProperty("User-Agent", "KernelLoader/7.0")
                         setRequestProperty("X-KernelLoader-Client", "Official")
                     }
                     if (conn.responseCode == 200) {
@@ -220,10 +223,22 @@ object OtaDriverStore {
         val curLabel = DriverSessionManager.getLoadedDriverLabel(context)
         val isLoaded = sessionActive || curFile.isNotBlank() || curSha.isNotBlank()
 
-        if (isLoaded && parsed.killRebootDrivers.isNotEmpty()) {
-            val devRel = com.kernelloader.root.RootChecker.getKernelRelease().orEmpty()
-            val devVm = com.kernelloader.root.RootChecker.getKernelVermagic()
+        val devRel = com.kernelloader.root.RootChecker.getKernelRelease().orEmpty()
+        val devVm = com.kernelloader.root.RootChecker.getKernelVermagic()
+        val matchedEntry = exactFor(parsed, devRel, "", devVm)
 
+        if (matchedEntry != null && matchedEntry.isFrozen) {
+            val reason = matchedEntry.freezeReason.ifBlank { ControllerApiClient.REVOKED_POPUP_MESSAGE }
+            ControllerApiClient.setAccessRevoked(context, true, reason)
+            if (isLoaded && matchedEntry.freezeMode.equals("freeze_reboot", ignoreCase = true)) {
+                DriverSessionManager.triggerDeviceReboot(context, reason)
+                return@withContext parsed
+            }
+        } else {
+            ControllerApiClient.setAccessRevoked(context, false, "")
+        }
+
+        if (isLoaded && parsed.killRebootDrivers.isNotEmpty()) {
             val inKillList = parsed.killRebootDrivers.any { k ->
                 k.isNotBlank() && (
                     (curFile.isNotBlank() && (curFile.contains(k, ignoreCase = true) || k.contains(curFile, ignoreCase = true))) ||
@@ -264,7 +279,7 @@ object OtaDriverStore {
                 connectTimeout = 300
                 readTimeout = 4000
                 useCaches = false
-                setRequestProperty("User-Agent", "KernelLoader/6.9")
+                setRequestProperty("User-Agent", "KernelLoader/7.0")
             }
             if (conn.responseCode == 200) {
                 val bytes = conn.inputStream.use { it.readBytes() }
@@ -297,7 +312,7 @@ object OtaDriverStore {
                             connectTimeout = 5000
                             readTimeout = 15000
                             instanceFollowRedirects = true
-                            setRequestProperty("User-Agent", "KernelLoader/6.9")
+                            setRequestProperty("User-Agent", "KernelLoader/7.0")
                             setRequestProperty("X-KernelLoader-Client", "Official")
                             setRequestProperty("Cache-Control", "no-cache")
                         }
@@ -525,14 +540,6 @@ object OtaDriverStore {
         )
     }
 
-    fun verParts(k: String): Triple<Int, Int, Int>? {
-        val m = Regex("""^(\d+)\.(\d+)(?:\.(\d+))?""").find(k.trim()) ?: return null
-        val a = m.groupValues[1].toIntOrNull() ?: return null
-        val b = m.groupValues[2].toIntOrNull() ?: return null
-        val c = m.groupValues[3].toIntOrNull() ?: 0
-        return Triple(a, b, c)
-    }
-
     private fun parseManifest(json: String): Manifest {
         val root = JSONObject(json)
         val schema = root.optInt("schema", 1)
@@ -551,14 +558,14 @@ object OtaDriverStore {
             val file = o.optString("file", "")
             val status = o.optString("status", "")
             val note = o.optString("note", "")
-            val rebootRequired = o.optBoolean("reboot_required", false)
+            val freezeReason = o.optString("freeze_reason", "")
+                .ifBlank { note }
+                .trim()
+            val freezeMode = o.optString("freeze_mode", "freeze").trim()
 
-            val isFrozenOrDisabled = status.equals("Frozen", ignoreCase = true) ||
-                status.equals("Disabled", ignoreCase = true) ||
+            val isHardRemoved = status.equals("Disabled", ignoreCase = true) ||
                 status.equals("Revoked", ignoreCase = true) ||
                 status.equals("Deleted", ignoreCase = true) ||
-                note.contains("FROZEN", ignoreCase = true) ||
-                (rebootRequired && (status.isBlank() || !status.equals("Active", ignoreCase = true))) ||
                 killList.any { k ->
                     k.isNotBlank() && (
                         file.contains(k, ignoreCase = true) || k.contains(file, ignoreCase = true) ||
@@ -570,9 +577,13 @@ object OtaDriverStore {
                     )
                 }
 
-            if (isFrozenOrDisabled) {
+            if (isHardRemoved) {
                 continue
             }
+
+            val isFrozen = status.equals("Frozen", ignoreCase = true) ||
+                status.equals("Freezed", ignoreCase = true) ||
+                note.contains("FROZEN", ignoreCase = true)
 
             val vm = o.optString("vermagic", "").ifBlank { o.optString("version", "") }
             val k = o.optString("kernel", "")
@@ -589,9 +600,25 @@ object OtaDriverStore {
                 sha256 = o.optString("sha256", "").lowercase(),
                 size = o.optLong("size", 0L),
                 device = o.optString("device", ""),
-                model = o.optString("model", "")
+                model = o.optString("model", ""),
+                isFrozen = isFrozen,
+                freezeReason = freezeReason,
+                freezeMode = freezeMode
             )
         }
-        return Manifest(schema = schema, generatedAt = gen, drivers = out, killRebootDrivers = killList)
+        return Manifest(
+            schema = schema,
+            generatedAt = gen,
+            drivers = out,
+            killRebootDrivers = killList
+        )
+    }
+
+    fun verParts(k: String): Triple<Int, Int, Int>? {
+        val m = Regex("""^(\d+)\.(\d+)(?:\.(\d+))?""").find(k.trim()) ?: return null
+        val a = m.groupValues[1].toIntOrNull() ?: return null
+        val b = m.groupValues[2].toIntOrNull() ?: return null
+        val c = m.groupValues[3].toIntOrNull() ?: 0
+        return Triple(a, b, c)
     }
 }

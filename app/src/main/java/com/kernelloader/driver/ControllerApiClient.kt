@@ -8,7 +8,7 @@ import kotlinx.coroutines.withContext
 
 object ControllerApiClient {
 
-    const val REVOKED_POPUP_MESSAGE = "Your driver access has been suspended. Please contact our support team."
+    const val REVOKED_POPUP_MESSAGE = "This driver has been freezed by the developer. Please contact the developer to restore access."
 
     private const val PREF_NAME = "kloder_controller_config"
     private const val KEY_CONTROLLER_HOST = "controller_host"
@@ -54,11 +54,17 @@ object ControllerApiClient {
         return prefs.getBoolean(KEY_ACCESS_REVOKED, false)
     }
 
+    fun getRevokedReason(context: Context): String {
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val reason = prefs.getString(KEY_REVOKED_REASON, "")?.trim().orEmpty()
+        return reason.ifBlank { REVOKED_POPUP_MESSAGE }
+    }
+
     fun setAccessRevoked(context: Context, revoked: Boolean, reason: String = "") {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         prefs.edit()
             .putBoolean(KEY_ACCESS_REVOKED, revoked)
-            .putString(KEY_REVOKED_REASON, reason)
+            .putString(KEY_REVOKED_REASON, if (revoked) reason.trim() else "")
             .apply()
     }
 
@@ -69,8 +75,8 @@ object ControllerApiClient {
     suspend fun verifyLicense(context: Context): LicenseVerifyResult = withContext(Dispatchers.IO) {
         LicenseVerifyResult(
             valid = !isAccessRevoked(context),
-            status = if (isAccessRevoked(context)) "Revoked" else "Active",
-            message = if (isAccessRevoked(context)) REVOKED_POPUP_MESSAGE else "Active",
+            status = if (isAccessRevoked(context)) "Freezed" else "Active",
+            message = if (isAccessRevoked(context)) getRevokedReason(context) else "Active",
             downloadAuthorized = !isAccessRevoked(context),
             tier = "Pro"
         )

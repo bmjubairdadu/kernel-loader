@@ -488,37 +488,128 @@ fun HomeScreen(
 
     val revokedMsg = viewModel.accessRevokedMessage.value
     if (revokedMsg != null) {
+        val freezePurple = Color(0xFFA855F7)
+        val whatsappGreen = Color(0xFF25D366)
+        val telegramBlue = Color(0xFF2AABEE)
+        val freezeUi = IpLanguageManager.freezeStrings(s.langCode)
+        val localizedReason = IpLanguageManager.localizeFreezeReason(revokedMsg, s.langCode)
         AlertDialog(
-            onDismissRequest = { viewModel.dismissAccessRevoked() },
+            onDismissRequest = { },
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false
+            ),
             title = {
                 Text(
-                    text = "Access Revoked",
-                    fontWeight = FontWeight.Bold,
-                    color = AccentRed
+                    text = freezeUi.dialogTitle,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = freezePurple
                 )
             },
             text = {
-                Text(
-                    text = revokedMsg,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(freezePurple.copy(alpha = 0.14f))
+                            .border(1.dp, freezePurple.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
+                            .padding(12.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = freezeUi.reasonLabel,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.8.sp
+                                ),
+                                color = freezePurple
+                            )
+                            Text(
+                                text = localizedReason,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = Color.White
+                            )
+                        }
+                    }
+                    Text(
+                        text = freezeUi.contactHint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                }
             },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.dismissAccessRevoked()
-                        SupportContact.openWhatsApp(context)
-                    }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("Contact Support", color = LogoPink)
+                    Button(
+                        onClick = {
+                            SupportContact.openWhatsApp(
+                                context,
+                                "Hello developer, my kernel driver is freezed. Reason: $localizedReason"
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF16A34A),
+                            contentColor = Color.White
+                        ),
+                        border = BorderStroke(1.dp, whatsappGreen.copy(alpha = 0.7f)),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(24.dp)
+                                .clip(CircleShape)
+                                .background(whatsappGreen),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_whatsapp),
+                                contentDescription = "WhatsApp",
+                                tint = Color.White,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(7.dp))
+                        Text("WhatsApp", fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                    }
+                    Button(
+                        onClick = {
+                            SupportContact.openTelegram(context)
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF0088CC),
+                            contentColor = Color.White
+                        ),
+                        border = BorderStroke(1.dp, telegramBlue.copy(alpha = 0.75f)),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(24.dp)
+                                .clip(CircleShape)
+                                .background(telegramBlue),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_telegram),
+                                contentDescription = "Telegram",
+                                tint = Color.White,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(7.dp))
+                        Text("Telegram", fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                    }
                 }
             },
-            dismissButton = {
-                TextButton(onClick = { viewModel.dismissAccessRevoked() }) {
-                    Text("OK", color = TextSecondary)
-                }
-            },
+            dismissButton = null,
             containerColor = Surface1,
             textContentColor = TextPrimary
         )
@@ -904,11 +995,20 @@ private fun StatusBoxesSection(
     onConsole: () -> Unit,
     onCredits: () -> Unit
 ) {
-    val isSupported = exactMatch != null
+    val isFrozen = exactMatch?.isFrozen == true
+    val isSupported = exactMatch != null && !isFrozen
+    val frozenPurple = Color(0xFFA855F7)
+    val freezeUi = IpLanguageManager.freezeStrings(strings.langCode)
     val supportMainText = when {
+        isFrozen -> freezeUi.statusBoxText
         isSupported -> "✓ ${strings.supportedYes}"
         manifestStatus == "LOADING" -> strings.supportedChecking
         else -> "✕ ${strings.supportedNo}"
+    }
+    val supportAccent = when {
+        isFrozen -> frozenPurple
+        isSupported -> StatusOk
+        else -> AccentRed
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -928,11 +1028,15 @@ private fun StatusBoxesSection(
 
             Box(modifier = Modifier.weight(1f)) {
                 InfoStatusBox(
-                    icon = if (isSupported) Icons.Default.CheckCircle else Icons.Default.Storage,
+                    icon = when {
+                        isFrozen -> Icons.Default.Warning
+                        isSupported -> Icons.Default.CheckCircle
+                        else -> Icons.Default.Storage
+                    },
                     title = strings.supportedTitle,
                     mainValue = supportMainText,
-                    accentColor = if (isSupported) StatusOk else AccentRed,
-                    isPositive = isSupported,
+                    accentColor = supportAccent,
+                    isPositive = isSupported || isFrozen,
                     trailingAction = {
                         Box(
                             modifier = Modifier
@@ -1997,11 +2101,16 @@ private fun KernelListSection(
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(
-                                        if (isThis) StatusOk.copy(alpha = 0.12f)
-                                        else Color.Transparent
+                                        when {
+                                            e.isFrozen -> Color(0xFFA855F7).copy(alpha = 0.14f)
+                                            isThis -> StatusOk.copy(alpha = 0.12f)
+                                            else -> Color.Transparent
+                                        }
                                     )
                                     .padding(horizontal = 8.dp, vertical = 6.dp)
                             ) {
+                                val rowPurple = Color(0xFFA855F7)
+                                val rowBadgeColor = if (e.isFrozen) rowPurple else StatusOk
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically
@@ -2015,7 +2124,11 @@ private fun KernelListSection(
                                     Text(
                                         text = shortVm,
                                         style = MonoSmall.copy(fontWeight = FontWeight.Bold),
-                                        color = if (isThis) StatusOk else TextPrimary,
+                                        color = when {
+                                            e.isFrozen -> rowPurple
+                                            isThis -> StatusOk
+                                            else -> TextPrimary
+                                        },
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f)
@@ -2025,9 +2138,12 @@ private fun KernelListSection(
                                     val badgeLabel = if (fileExt.isNotEmpty()) ".$fileExt" else e.file.substringAfterLast('/')
                                     DeviceBadge(
                                         text = badgeLabel,
-                                        color = StatusOk
+                                        color = rowBadgeColor
                                     )
-                                    if (isThis) {
+                                    if (e.isFrozen) {
+                                        Spacer(Modifier.width(5.dp))
+                                        DeviceBadge(text = "FREEZED", color = rowPurple)
+                                    } else if (isThis) {
                                         Spacer(Modifier.width(5.dp))
                                         DeviceBadge(text = thisDeviceBadge, color = StatusOk)
                                     }

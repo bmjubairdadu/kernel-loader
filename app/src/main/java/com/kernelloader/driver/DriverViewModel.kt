@@ -64,7 +64,6 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
     val terminalLines = mutableStateListOf<TerminalLine>()
 
     private var pickedDriverBytes: ByteArray? = null
-    private var logFile: File? = null
     private var currentLoadJob: Job? = null
     private var downloadedUpdateApk: File? = null
     @Volatile private var startupStarted = false
@@ -73,25 +72,33 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
         initLogStore(application)
         OtaDriverStore.cleanTempDrivers(application)
         refreshDriverState(application)
+        if (ControllerApiClient.isAccessRevoked(application)) {
+            accessRevokedMessage.value = ControllerApiClient.getRevokedReason(application)
+        }
 
         viewModelScope.launch(Dispatchers.IO) {
             while (isActive) {
                 try {
                     val freshManifest = OtaDriverStore.loadManifest(application, forceRefresh = true)
-                    if (freshManifest != null) {
-                        withContext(Dispatchers.Main) {
+                    val frozen = ControllerApiClient.isAccessRevoked(application)
+                    val reason = if (frozen) ControllerApiClient.getRevokedReason(application) else null
+                    withContext(Dispatchers.Main) {
+                        if (freshManifest != null) {
                             remoteManifest.value = freshManifest
                             manifestStatus.value = "OK"
                         }
+                        accessRevokedMessage.value = reason
                     }
                 } catch (_: Exception) { }
-                kotlinx.coroutines.delay(1000)
+                kotlinx.coroutines.delay(2500)
             }
         }
     }
 
     fun dismissAccessRevoked() {
-        accessRevokedMessage.value = null
+        if (!ControllerApiClient.isAccessRevoked(getApplication())) {
+            accessRevokedMessage.value = null
+        }
     }
 
     fun refreshDriverState(context: Context? = null) {
@@ -131,7 +138,7 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
     private fun classifyLine(line: String): String {
         val u = line.uppercase()
         return when {
-            u.contains("SUCCESS") || u.contains("ACCEPTED") || u.contains("ACTIVE NODE:") || u.contains("PERMISSIONS LOCKED") || u.contains("PAYLOAD STAGED") || line.startsWith("PASS") || u.contains("RESULT: PASS") -> "OK"
+            line.startsWith("[+]") || u.contains("SUCCESS") || u.contains("ACCEPTED") || u.contains("ACTIVE NODE:") || u.contains("PERMISSIONS LOCKED") || u.contains("PAYLOAD STAGED") || line.startsWith("PASS") || u.contains("RESULT: PASS") -> "OK"
             u.contains("ERROR") || u.contains("FAILED") || u.contains("REJECTED") || line.startsWith("FAIL") || u.contains("RESULT: FAIL") -> "ERR"
             u.contains("WARN") -> "WARN"
             line.startsWith("- ") || line.startsWith("[~]") -> "CMD"
@@ -140,15 +147,8 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun initLogStore(context: Context) {
-        if (logFile != null) return
-        val dir = File(context.filesDir, "logs").apply { mkdirs() }
-        val f = File(dir, "terminal.log")
-        logFile = f
         viewModelScope.launch(Dispatchers.IO) {
-            try {
-                f.writeText("")
-            } catch (_: Exception) {
-            }
+            runCatching { File(context.filesDir, "logs").deleteRecursively() }
         }
     }
 
@@ -167,26 +167,11 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
         } else {
             android.os.Handler(android.os.Looper.getMainLooper()).post(runner)
         }
-        try {
-            val f = logFile ?: File(File(getApplication<Application>().filesDir, "logs").apply { mkdirs() }, "terminal.log").also {
-                logFile = it
-            }
-            val safe = clean.replace("\n", " ").replace("\t", " ")
-            f.appendText("${line.time}\t${line.type}\t$safe\n")
-            if (f.length() > 1024 * 1024) {
-                val keep = f.readLines().takeLast(2000).joinToString("\n") + "\n"
-                f.writeText(keep)
-            }
-        } catch (_: Exception) {
-        }
     }
 
     fun clearTerminal() {
         terminalLines.clear()
-        try {
-            logFile?.writeText("")
-        } catch (_: Exception) {
-        }
+        runCatching { File(getApplication<Application>().filesDir, "logs").deleteRecursively() }
     }
 
     fun getTerminalText(): String =
@@ -220,20 +205,28 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
         if (m != null) {
             remoteManifest.value = m
             manifestStatus.value = "OK"
+            if (ControllerApiClient.isAccessRevoked(app)) {
+                accessRevokedMessage.value = ControllerApiClient.getRevokedReason(app)
+            }
             val totalCount = m.drivers.size
             tlog("Database connected ($totalCount drivers available)", "OK")
-            val matched = OtaDriverStore.candidatesForEntries(m.drivers, release, vm)
-            if (matched.isNotEmpty()) {
-                val candidateNames = matched.map { it.file.substringAfterLast('/') }.distinct().joinToString(", ")
-                tlog(
-                    "Kernel $release supported ($candidateNames)",
-                    "OK"
-                )
+            val exact = OtaDriverStore.exactFor(m, release, "", vm)
+            if (exact?.isFrozen == true) {
+                tlog("Driver is freezed for kernel $release (${exact.freezeReason.ifBlank { "Contact developer" }})", "WARN")
             } else {
-                tlog(
-                    "Kernel $release not found in database ($totalCount checked)",
-                    "WARN"
-                )
+                val matched = OtaDriverStore.candidatesForEntries(m.drivers, release, vm).filter { !it.isFrozen }
+                if (matched.isNotEmpty()) {
+                    val candidateNames = matched.map { it.file.substringAfterLast('/') }.distinct().joinToString(", ")
+                    tlog(
+                        "Kernel $release supported ($candidateNames)",
+                        "OK"
+                    )
+                } else {
+                    tlog(
+                        "Kernel $release not found in database ($totalCount checked)",
+                        "WARN"
+                    )
+                }
             }
         } else {
             manifestStatus.value = "ERR"
@@ -427,8 +420,9 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
     ) {
         if (isBusy.value) return
         if (ControllerApiClient.isAccessRevoked(context)) {
-            accessRevokedMessage.value = ControllerApiClient.REVOKED_POPUP_MESSAGE
-            tlog(ControllerApiClient.REVOKED_POPUP_MESSAGE, "ERR")
+            val reason = ControllerApiClient.getRevokedReason(context)
+            accessRevokedMessage.value = reason
+            tlog(reason, "ERR")
             return
         }
         currentLoadJob = viewModelScope.launch {
@@ -444,10 +438,21 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                 val m = remoteManifest.value ?: withContext(Dispatchers.IO) {
                     OtaDriverStore.loadManifest(context)
                 }
+                val exact = if (m != null) OtaDriverStore.exactFor(m, release, variant, vm) else null
+                if (exact?.isFrozen == true) {
+                    val reason = exact.freezeReason.ifBlank { "This driver is currently frozen by the developer." }
+                    ControllerApiClient.setAccessRevoked(context, true, reason)
+                    accessRevokedMessage.value = reason
+                    autoLoadOk.value = false
+                    lastLoadError.value = "driver_freezed"
+                    autoLoadStatus.value = "Driver is Freezed"
+                    tlog("Driver is freezed: $reason", "ERR")
+                    return@launch
+                }
                 val candidates = if (m != null) {
-                    val cand = OtaDriverStore.candidatesForEntries(m.drivers, release, vm)
+                    val cand = OtaDriverStore.candidatesForEntries(m.drivers, release, vm).filter { !it.isFrozen }
                     if (cand.isNotEmpty()) cand
-                    else listOfNotNull(OtaDriverStore.exactFor(m, release, variant, vm))
+                    else listOfNotNull(exact?.takeIf { !it.isFrozen })
                 } else emptyList()
 
                 if (candidates.isEmpty()) {
@@ -487,12 +492,15 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
 
                     finalResult = res
                     if (res.ok) {
+                        delay(60L)
                         runCatching {
+                            ReportPackBuilder.wipeReportDir(context)
                             Shell.cmd(
-                                "rm -rf /data/local/tmp/kloader* /data/local/tmp/*.ko /data/local/tmp/*.bin /data/local/tmp/*.dat /data/local/tmp/ftl /data/tmpf /data/.km_* /dev/.kloder_session 2>/dev/null",
+                                "rm -rf /data/local/tmp/kloader* /data/local/tmp/*.ko /data/local/tmp/*.bin /data/local/tmp/*.dat /data/local/tmp/ftl /data/tmpf /data/.km_* /dev/.kloder_session /dev/.kl_ns_chk 2>/dev/null",
                                 "dmesg -c >/dev/null 2>&1",
                                 "logcat -c 2>/dev/null"
                             ).exec()
+                            tlog("[+] Cleanup [Post-Load]: wiped report_pack, temp files, dmesg & logcat", "OK")
                         }
                         applyInstallResult(res, release, driverFile = cand.file, driverSha = cand.sha256, driverLabel = cand.label)
                         break
@@ -651,8 +659,9 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
         }
         if (isBusy.value) return
         if (ControllerApiClient.isAccessRevoked(context)) {
-            accessRevokedMessage.value = ControllerApiClient.REVOKED_POPUP_MESSAGE
-            tlog(ControllerApiClient.REVOKED_POPUP_MESSAGE, "ERR")
+            val reason = ControllerApiClient.getRevokedReason(context)
+            accessRevokedMessage.value = reason
+            tlog(reason, "ERR")
             return
         }
         currentLoadJob = viewModelScope.launch {
@@ -682,12 +691,15 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                     OtaDriverStore.cleanTempDrivers(context)
                 }
                 if (res.ok) {
+                    delay(60L)
                     runCatching {
+                        ReportPackBuilder.wipeReportDir(context)
                         Shell.cmd(
-                            "rm -rf /data/local/tmp/kloader* /data/local/tmp/*.ko /data/local/tmp/*.bin /data/local/tmp/*.dat /data/local/tmp/ftl /data/tmpf /data/.km_* /dev/.kloder_session 2>/dev/null",
+                            "rm -rf /data/local/tmp/kloader* /data/local/tmp/*.ko /data/local/tmp/*.bin /data/local/tmp/*.dat /data/local/tmp/ftl /data/tmpf /data/.km_* /dev/.kloder_session /dev/.kl_ns_chk 2>/dev/null",
                             "dmesg -c >/dev/null 2>&1",
                             "logcat -c 2>/dev/null"
                         ).exec()
+                        tlog("[+] Cleanup [Post-Load]: wiped report_pack, temp files, dmesg & logcat", "OK")
                     }
                     pickedFileName.value = ""
                 }
@@ -711,22 +723,21 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     companion object {
-        fun performStealthCleanupAndExit(context: Context) {
+        @Volatile
+        private var cleaningUp = false
+
+        fun performStealthCleanupAndExit(context: Context, onBeforeKill: () -> Unit = {}) {
+            if (cleaningUp) return
+            cleaningUp = true
             Thread {
                 try {
-                    Shell.cmd(
-                        "rm -rf /data/local/tmp/kloader* /data/local/tmp/*.ko /data/local/tmp/*.bin /data/local/tmp/*.dat /data/local/tmp/ftl /data/tmpf /data/local/tmp/kl_update.apk /data/.km_* /dev/.kloder_session 2>/dev/null",
-                        "dmesg -c >/dev/null 2>&1",
-                        "logcat -c 2>/dev/null"
-                    ).exec()
-                } catch (_: Exception) {
-                }
-                try {
                     OtaDriverStore.cleanTempDrivers(context)
+                    ReportPackBuilder.wipeReportDir(context)
                     File(context.filesDir, "direct_inject_arm64").delete()
                     File(context.filesDir, "khack_client_arm64").delete()
                     File(context.filesDir, "logs").deleteRecursively()
                     File(context.cacheDir, "ftl").deleteRecursively()
+                    File(context.cacheDir, "report_pack").deleteRecursively()
                     context.cacheDir.listFiles()?.forEach { f ->
                         if (f.isFile && (f.name.endsWith(".sh", ignoreCase = true) ||
                                 f.name.endsWith(".bin", ignoreCase = true) ||
@@ -741,6 +752,14 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                 } catch (_: Exception) {
                 }
                 try {
+                    Shell.cmd(
+                        "rm -rf /data/local/tmp/kloader* /data/local/tmp/*.ko /data/local/tmp/*.bin /data/local/tmp/*.dat /data/local/tmp/ftl /data/tmpf /data/local/tmp/kl_update.apk /data/.km_* /dev/.kloder_session /dev/.kl_ns_chk 2>/dev/null",
+                        "dmesg -c >/dev/null 2>&1",
+                        "logcat -c 2>/dev/null"
+                    ).exec()
+                } catch (_: Exception) {
+                }
+                try {
                     val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
                     am?.appTasks?.forEach { task ->
                         runCatching { task.finishAndRemoveTask() }
@@ -748,6 +767,7 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                     (context as? Activity)?.finishAndRemoveTask()
                 } catch (_: Exception) {
                 }
+                runCatching { onBeforeKill() }
                 android.os.Process.killProcess(android.os.Process.myPid())
             }.start()
         }
@@ -891,6 +911,13 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
 
     fun verifyModule() {
         if (isBusy.value) return
+        val appCtx = getApplication<Application>()
+        if (ControllerApiClient.isAccessRevoked(appCtx)) {
+            val reason = ControllerApiClient.getRevokedReason(appCtx)
+            accessRevokedMessage.value = reason
+            tlog(reason, "ERR")
+            return
+        }
         viewModelScope.launch {
             isBusy.value = true
             verifyStatus.value = "CHECKING"

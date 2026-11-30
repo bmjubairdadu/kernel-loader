@@ -95,6 +95,23 @@ data class DriverErrorInfo(
                     )
                 }
 
+                combined.contains("node_not_created") ||
+                combined.contains("node_not_responding") ||
+                combined.contains("node_open_failed") -> {
+                    DriverErrorInfo(
+                        errorType = DriverErrorType.GENERAL,
+                        titleEn = "Device Node Not Responding",
+                        rawError = rawError.ifBlank { "In-kernel device node failed 0x803 IOCTL handshake" },
+                        descriptionEn = "The kernel module was inserted, but the /dev node either was not created (DEVTMPFS=n on older driver) or failed to respond to IOCTL (SELinux / stale node).",
+                        solutionStepsEn = listOf(
+                            "Reboot your device once to flush any stale kernel module or /dev node.",
+                            "If SELinux Enforcing is blocking access, ensure the KL-SELinux-Fix Magisk module is enabled.",
+                            "For DEVTMPFS=n kernels, use a driver build with in-kernel VFS node creation."
+                        ),
+                        canReboot = true
+                    )
+                }
+
                 else -> {
                     DriverErrorInfo(
                         errorType = DriverErrorType.GENERAL,

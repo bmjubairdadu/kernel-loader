@@ -106,7 +106,6 @@ object DriverSessionManager {
     fun triggerDeviceReboot(context: Context, reason: String = "Driver revoked by controller") {
         try {
             clearSession(context)
-            android.util.Log.w("KernelLoader", "[Reboot] Device reboot triggered! Reason: $reason")
             val rebootCmd = "sync; svc power reboot || setprop sys.powerctl reboot || reboot || /system/bin/reboot || (echo 1 > /proc/sys/kernel/sysrq && echo b > /proc/sysrq-trigger)"
             Shell.cmd(rebootCmd).submit { }
             Shell.cmd(rebootCmd).exec()

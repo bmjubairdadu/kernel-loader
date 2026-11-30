@@ -214,7 +214,7 @@ object IpLanguageManager {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val hasUserChoice = !prefs.getString(KEY_USER_LANG, null).isNullOrBlank()
         val hasSavedDetected = !prefs.getString(KEY_DETECTED_LANG, null).isNullOrBlank()
-        if (hasUserChoice && hasSavedDetected) return
+        if (hasUserChoice) return
 
         withContext(Dispatchers.IO) {
             try {
@@ -358,6 +358,170 @@ object IpLanguageManager {
         "km" -> KmStrings
         "si" -> SiStrings
         else -> EnStrings
+    }
+
+    data class FreezeUiStrings(
+        val dialogTitle: String,
+        val reasonLabel: String,
+        val contactHint: String,
+        val statusBoxText: String,
+        val defaultReason: String,
+        val paymentReason: String,
+        val expiredReason: String,
+        val policyReason: String,
+        val maintenanceReason: String,
+        val verificationReason: String
+    )
+
+    fun freezeStrings(langCode: String): FreezeUiStrings = when (langCode.lowercase(Locale.US)) {
+        "bn" -> FreezeUiStrings(
+            dialogTitle = "ড্রাইভার ফ্রিজ করা হয়েছে",
+            reasonLabel = "কারণ",
+            contactHint = "ড্রাইভারটি আনফ্রিজ করতে অনুগ্রহ করে ডেভেলপারের সাথে যোগাযোগ করুন। সরাসরি ডেভেলপারের ইনবক্সে যেতে নিচের WhatsApp বা Telegram বাটনে ক্লিক করুন।",
+            statusBoxText = "ড্রাইভার ফ্রিজড",
+            defaultReason = "ডেভেলপার কর্তৃক এই ড্রাইভারটি ফ্রিজ করা হয়েছে। অ্যাক্সেস ফিরে পেতে অনুগ্রহ করে ডেভেলপারের সাথে যোগাযোগ করুন।",
+            paymentReason = "পেমেন্ট বাকি রয়েছে। আপনার ড্রাইভার আনফ্রিজ করতে দয়া করে পেমেন্ট সম্পন্ন করে ডেভেলপারের সাথে যোগাযোগ করুন।",
+            expiredReason = "আপনার ড্রাইভারের সাবস্ক্রিপশন বা লাইসেন্সের মেয়াদ শেষ হয়ে গেছে। পুনরায় চালু করতে ডেভেলপারের সাথে যোগাযোগ করুন।",
+            policyReason = "অনুমতি ছাড়া শেয়ারিং বা নিয়ম ভঙ্গের কারণে এই ড্রাইভারটি ফ্রিজ করা হয়েছে। সহায়তার জন্য ডেভেলপারের সাথে যোগাযোগ করুন।",
+            maintenanceReason = "রক্ষণাবেক্ষণ ও নতুন আপডেটের জন্য এই ড্রাইভারটি সাময়িকভাবে ফ্রিজ করা হয়েছে। অনুগ্রহ করে ডেভেলপারের সাথে যোগাযোগ করুন।",
+            verificationReason = "নিরাপত্তা যাচাইয়ের জন্য ড্রাইভারটি ফ্রিজ রয়েছে। অনুগ্রহ করে WhatsApp বা Telegram-এ ডেভেলপারকে মেসেজ দিন।"
+        )
+        "hi" -> FreezeUiStrings(
+            dialogTitle = "ड्राइवर फ़्रीज़ किया गया है",
+            reasonLabel = "कारण",
+            contactHint = "इस ड्राइवर को अनफ़्रीज़ करने के लिए कृपया डेवलपर से संपर्क करें। सीधे इनबॉक्स खोलने के लिए नीचे WhatsApp या Telegram चुनें।",
+            statusBoxText = "ड्राइवर फ़्रीज़्ड",
+            defaultReason = "यह ड्राइवर डेवलपर द्वारा फ़्रीज़ किया गया है। एक्सेस बहाल करने के लिए डेवलपर से संपर्क करें।",
+            paymentReason = "भुगतान लंबित है। कृपया भुगतान पूरा करें और ड्राइवर अनफ़्रीज़ करने के लिए डेवलपर से संपर्क करें।",
+            expiredReason = "आपकी ड्राइवर सदस्यता समाप्त हो गई है। नवीनीकरण के लिए डेवलपर से संपर्क करें।",
+            policyReason = "अनधिकृत शेयरिंग के कारण यह ड्राइवर फ़्रीज़ किया गया है। सहायता के लिए डेवलपर से संपर्क करें।",
+            maintenanceReason = "रखरखाव और अपडेट के लिए यह ड्राइवर अस्थायी रूप से फ़्रीज़ है। कृपया डेवलपर से संपर्क करें।",
+            verificationReason = "सत्यापन के लिए ड्राइवर फ़्रीज़ है। कृपया WhatsApp या Telegram पर डेवलपर को संदेश भेजें।"
+        )
+        "ur" -> FreezeUiStrings(
+            dialogTitle = "ڈرائیور فریز کر دیا گیا ہے",
+            reasonLabel = "وجہ",
+            contactHint = "اس ڈرائیور کو ان فریز کرنے کے لیے براہ کرم ڈویلپر سے رابطہ کریں۔ براہ راست ان باکس کھولنے کے لیے نیچے WhatsApp یا Telegram منتخب کریں۔",
+            statusBoxText = "ڈرائیور فریزڈ",
+            defaultReason = "ڈویلپر کی جانب سے یہ ڈرائیور فریز کر دیا گیا ہے۔ رسائی بحال کرنے کے لیے ڈویلپر سے رابطہ کریں۔",
+            paymentReason = "ادائیگی باقی ہے۔ براہ کرم ادائیگی مکمل کریں اور ڈرائیور ان فریز کرنے کے لیے ڈویلپر سے رابطہ کریں۔",
+            expiredReason = "آپ کے ڈرائیور کا لائسنس ختم ہو چکا ہے۔ تجدید کے لیے ڈویلپر سے رابطہ کریں۔",
+            policyReason = "غیر مجاز شیئرنگ کی وجہ سے یہ ڈرائیور فریز کیا گیا ہے۔ مدد کے لیے ڈویلپر سے رابطہ کریں۔",
+            maintenanceReason = "مرمت اور اپڈیٹ کے لیے یہ ڈرائیور عارضی طور پر فریز ہے۔ براہ کرم ڈویلپر سے رابطہ کریں۔",
+            verificationReason = "سیکیورٹی تصدیق کے لیے ڈرائیور فریز ہے۔ براہ کرم WhatsApp یا Telegram پر ڈویلپر کو پیغام بھیجیں۔"
+        )
+        "ar" -> FreezeUiStrings(
+            dialogTitle = "تم تجميد التعريف",
+            reasonLabel = "السبب",
+            contactHint = "يرجى التواصل مع المطور لإلغاء تجميد هذا التعريف. اختر WhatsApp أو Telegram أدناه لفتح محادثة المطور مباشرة.",
+            statusBoxText = "التعريف مجمد",
+            defaultReason = "تم تجميد هذا التعريف من قبل المطور. يرجى التواصل مع المطور لاستعادة الوصول.",
+            paymentReason = "الدفع معلق. يرجى إكمال الدفع والتواصل مع المطور لإلغاء تجميد التعريف.",
+            expiredReason = "انتهت صلاحية اشتراك التعريف. يرجى التواصل مع المطور للتجديد.",
+            policyReason = "تم تجميد التعريف بسبب المشاركة غير المصرح بها. تواصل مع المطور للدعم.",
+            maintenanceReason = "تم تجميد التعريف مؤقتاً للصيانة والتحديث. يرجى التواصل مع المطور.",
+            verificationReason = "الوصول مجمد لحين التحقق الأمني. يرجى مراسلة المطور عبر WhatsApp أو Telegram."
+        )
+        "id" -> FreezeUiStrings(
+            dialogTitle = "Driver Dibekukan",
+            reasonLabel = "ALASAN",
+            contactHint = "Silakan hubungi developer untuk membuka kunci driver ini. Pilih WhatsApp atau Telegram di bawah untuk langsung menuju inbox developer.",
+            statusBoxText = "Driver Dibekukan",
+            defaultReason = "Driver ini telah dibekukan oleh developer. Silakan hubungi developer untuk memulihkan akses.",
+            paymentReason = "Pembayaran tertunda. Harap selesaikan pembayaran Anda dan hubungi developer untuk membuka driver.",
+            expiredReason = "Masa aktif driver Anda telah berakhir. Hubungi developer untuk memperpanjang akses.",
+            policyReason = "Driver ini dibekukan karena pembagian tidak sah. Hubungi developer untuk bantuan.",
+            maintenanceReason = "Driver sedang dibekukan sementara untuk pemeliharaan dan pembaruan. Hubungi developer.",
+            verificationReason = "Akses driver dibekukan menunggu verifikasi. Silakan kirim pesan ke developer via WhatsApp atau Telegram."
+        )
+        "ms" -> FreezeUiStrings(
+            dialogTitle = "Pemandu Dibekukan",
+            reasonLabel = "SEBAB",
+            contactHint = "Sila hubungi pembangun untuk menyahbekukan pemacu ini. Pilih WhatsApp atau Telegram di bawah untuk terus ke peti masuk pembangun.",
+            statusBoxText = "Pemacu Dibekukan",
+            defaultReason = "Pemacu ini telah dibekukan oleh pembangun. Sila hubungi pembangun untuk memulihkan akses.",
+            paymentReason = "Bayaran tertunggak. Sila jelaskan bayaran dan hubungi pembangun untuk menyahbekukan pemacu.",
+            expiredReason = "Langganan pemacu anda telah tamat tempoh. Hubungi pembangun untuk pembaharuan.",
+            policyReason = "Pemacu dibekukan kerana perkongsian tanpa kebenaran. Hubungi pembangun untuk sokongan.",
+            maintenanceReason = "Pemacu dibekukan sementara untuk penyelenggaraan. Sila hubungi pembangun.",
+            verificationReason = "Akses dibekukan untuk pengesahan keselamatan. Sila mesej pembangun di WhatsApp atau Telegram."
+        )
+        "tr" -> FreezeUiStrings(
+            dialogTitle = "Sürücü Donduruldu",
+            reasonLabel = "NEDEN",
+            contactHint = "Bu sürücünün kilidini açmak için lütfen geliştiriciyle iletişime geçin. Doğrudan geliştiriciye yazmak için WhatsApp veya Telegram seçin.",
+            statusBoxText = "Sürücü Donduruldu",
+            defaultReason = "Bu sürücü geliştirici tarafından donduruldu. Erişimi geri almak için geliştiriciyle iletişime geçin.",
+            paymentReason = "Ödeme bekliyor. Lütfen ödemenizi tamamlayın ve sürücüyü açtırmak için geliştiriciyle iletişime geçin.",
+            expiredReason = "Sürücü aboneliğinizin süresi doldu. Yenilemek için geliştiriciyle iletişime geçin.",
+            policyReason = "Yetkisiz paylaşım nedeniyle sürücü donduruldu. Destek için geliştiriciyle iletişime geçin.",
+            maintenanceReason = "Sürücü bakım ve güncelleme nedeniyle geçici olarak donduruldu. Geliştiriciyle iletişime geçin.",
+            verificationReason = "Güvenlik doğrulaması için erişim donduruldu. WhatsApp veya Telegram üzerinden geliştiriciye yazın."
+        )
+        "ru" -> FreezeUiStrings(
+            dialogTitle = "Драйвер заморожен",
+            reasonLabel = "ПРИЧИНА",
+            contactHint = "Свяжитесь с разработчиком, чтобы разморозить драйвер. Нажмите WhatsApp или Telegram ниже, чтобы сразу открыть чат с разработчиком.",
+            statusBoxText = "Драйвер заморожен",
+            defaultReason = "Этот драйвер был заморожен разработчиком. Свяжитесь с разработчиком для восстановления доступа.",
+            paymentReason = "Ожидается оплата. Завершите оплату и свяжитесь с разработчиком для разморозки драйвера.",
+            expiredReason = "Срок действия подписки истек. Свяжитесь с разработчиком для продления.",
+            policyReason = "Драйвер заморожен из-за несанкционированного распространения. Свяжитесь с разработчиком.",
+            maintenanceReason = "Драйвер временно заморожен для обслуживания и обновления. Свяжитесь с разработчиком.",
+            verificationReason = "Доступ заморожен до проверки безопасности. Напишите разработчику в WhatsApp или Telegram."
+        )
+        "es" -> FreezeUiStrings(
+            dialogTitle = "Controlador Congelado",
+            reasonLabel = "MOTIVO",
+            contactHint = "Contacta al desarrollador para descongelar este controlador. Elige WhatsApp o Telegram abajo para abrir su chat directamente.",
+            statusBoxText = "Controlador Congelado",
+            defaultReason = "Este controlador ha sido congelado por el desarrollador. Contacta al desarrollador para restaurar el acceso.",
+            paymentReason = "Pago pendiente. Completa tu pago y contacta al desarrollador para descongelar el controlador.",
+            expiredReason = "Tu suscripción ha expirado. Contacta al desarrollador para renovarla.",
+            policyReason = "Controlador congelado por uso compartido no autorizado. Contacta al desarrollador.",
+            maintenanceReason = "Controlador congelado temporalmente por mantenimiento. Contacta al desarrollador.",
+            verificationReason = "Acceso congelado pendiente de verificación. Escribe al desarrollador por WhatsApp o Telegram."
+        )
+        "pt" -> FreezeUiStrings(
+            dialogTitle = "Driver Congelado",
+            reasonLabel = "MOTIVO",
+            contactHint = "Entre em contato com o desenvolvedor para descongelar este driver. Escolha WhatsApp ou Telegram abaixo para abrir o chat diretamente.",
+            statusBoxText = "Driver Congelado",
+            defaultReason = "Este driver foi congelado pelo desenvolvedor. Entre em contato para restaurar o acesso.",
+            paymentReason = "Pagamento pendente. Conclua seu pagamento e contate o desenvolvedor para liberar o driver.",
+            expiredReason = "Sua assinatura expirou. Contate o desenvolvedor para renovar.",
+            policyReason = "Driver congelado devido a compartilhamento não autorizado. Contate o desenvolvedor.",
+            maintenanceReason = "Driver congelado temporariamente para manutenção. Contate o desenvolvedor.",
+            verificationReason = "Acesso congelado aguardando verificação. Envie mensagem no WhatsApp ou Telegram."
+        )
+        else -> FreezeUiStrings(
+            dialogTitle = "Driver is Freezed",
+            reasonLabel = "REASON",
+            contactHint = "Please contact the developer to unfreeze this driver. Choose WhatsApp or Telegram below to open the developer's inbox directly.",
+            statusBoxText = "Driver is Freezed",
+            defaultReason = "This driver has been freezed by the developer. Please contact the developer to restore access.",
+            paymentReason = "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
+            expiredReason = "Your driver subscription has expired. Please contact the developer to renew and unfreeze access.",
+            policyReason = "This driver has been freezed due to unauthorized sharing. Contact the developer for support.",
+            maintenanceReason = "This driver is temporarily freezed for maintenance and update. Please contact the developer.",
+            verificationReason = "Driver access is freezed pending verification. Please message the developer on WhatsApp or Telegram."
+        )
+    }
+
+    fun localizeFreezeReason(rawReason: String, langCode: String): String {
+        val f = freezeStrings(langCode)
+        val trimmed = rawReason.trim()
+        if (trimmed.isBlank()) return f.defaultReason
+        val low = trimmed.lowercase(Locale.US)
+        return when {
+            low.contains("payment") || low.contains("unpaid") || low.contains("dues") -> f.paymentReason
+            low.contains("subscription") || low.contains("expired") || low.contains("license") || low.contains("renew") -> f.expiredReason
+            low.contains("unauthorized") || low.contains("sharing") || low.contains("policy") || low.contains("violation") -> f.policyReason
+            low.contains("maintenance") || low.contains("scheduled") -> f.maintenanceReason
+            low.contains("verification") || low.contains("security hold") -> f.verificationReason
+            low.contains("this driver has been freezed by the developer") -> f.defaultReason
+            else -> trimmed
+        }
     }
 
     private val EnStrings = UiStrings(
