@@ -46,9 +46,6 @@ class DriverInstaller(private val ctx: Context) {
         OtaDriverStore.cleanTempDrivers(ctx)
 
         val cmd = buildString {
-            if (clearKernelLogs && finalNode.isNotBlank()) {
-                append("chmod 0600 '$finalNode' 2>/dev/null; ")
-            }
             append(
                 "rm -rf '${injectorBin.absolutePath}' '${clientBin.absolutePath}' " +
                     "/data/local/tmp/kloader* /data/local/tmp/*.ko /data/local/tmp/*.bin " +
@@ -200,8 +197,6 @@ class DriverInstaller(private val ctx: Context) {
                     kv["ERROR"] = "NODE_NOT_CREATED"
                     onLine("[-] Error: init_module succeeded, but no new /dev node appeared (DEVTMPFS/VFS or SELinux blocked)")
                 }
-            } else if (ok) {
-                su("chmod 0600 '$finalNode' 2>/dev/null") {}
             }
 
             finalDev = kv["DEVNAME"].orEmpty().ifBlank { finalNode.substringAfterLast('/') }
@@ -380,9 +375,6 @@ class DriverInstaller(private val ctx: Context) {
             try {
                 withClientBin { clientPath ->
                     for (cand in candidates) {
-                        if (cand.isNotBlank()) {
-                            su("chmod 0600 '$cand' 2>/dev/null") {}
-                        }
                         onLine("- Probing node candidate: $cand (0x803 IOCTL)...")
                         val cmd = "'$clientPath' '$cand' base $myPid libc.so 2>&1"
                         var baseAddr = ""

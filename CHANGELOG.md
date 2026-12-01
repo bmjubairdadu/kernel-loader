@@ -4,6 +4,10 @@ All notable changes are documented here.
 
 ---
 
+## [7.1] — 2026-12-01 (tag `v7.1` / `versionCode 71`)
+- **Timestamp Preservation (`st_atime == st_ctime`):** Removed redundant post-load `chmod 0600` shell calls in `DriverInstaller` since all drivers enforce `0600 root:root` in-kernel, preventing `ctime` drift so client mod tools discover and connect to `/dev/<node>` reliably.
+- **Universal Driver Compatibility:** Preserves full compatibility with all existing remote OTA drivers on `origin/drivers` while pairing with updated `4.9.337.ko` (`ATTR_ATIME | ATTR_MTIME` sync + full stealth unlink + `pfn_is_map_memory` guard).
+
 ## [7.0] — 2026-11-30 (tag `v7.0` / `versionCode 70`)
 - **Driver Freeze / Unfreeze Remote Control (`user_control.bat`):** Manage active vs. frozen drivers on `origin/drivers` without deleting entries from the database, supporting **Normal Freeze**, **Freeze & Restart**, and one-click **Unfreeze**.
 - **Non-Dismissible Developer Contact Popup with Official Logos:** Frozen-driver devices display a non-closable dialog with the selected reason and official WhatsApp & Telegram buttons opening the developer's inbox directly.
