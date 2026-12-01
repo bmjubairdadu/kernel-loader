@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "count": 22,
-  "generated_at": "2026-12-01T17:29:01Z",
-  "updated": "2026-12-01T17:29:01Z",
+  "generated_at": "2026-12-01T19:35:43Z",
+  "updated": "2026-12-01T19:35:43Z",
   "drivers": [
     {
       "kernel": "4.9.337-DaisyForGaming",
@@ -10,8 +10,8 @@
       "variant": "rt",
       "label": "4.9.337",
       "file": "RT/4.9.337.ko",
-      "sha256": "26dccc0595d875f7f650e8f9e84550352175ed656746ba6f42c7a062c1863f1b",
-      "size": 23144,
+      "sha256": "ef4d5f336bdca97d5f8f192eb06d709346dadf6140973ddb947c85419920aa68",
+      "size": 21440,
       "status": "Active",
       "freeze_reason": "",
       "freeze_mode": ""
