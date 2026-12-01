@@ -262,8 +262,8 @@
       "variant": "rt",
       "label": "6.6.30-gale",
       "file": "RT/6.6.30.ko",
-      "sha256": "495a2eadbe21c160dab0d7ee02d2f761c958b66062cfbeb6cac57e8e7d883d39",
-      "size": 37304,
+      "sha256": "1ceffea4c77d123536f23f152fc07aa04122d124e7e3a5d8cc48021c7c433d7d",
+      "size": 37288,
       "status": "Active",
       "freeze_reason": "",
       "freeze_mode": ""
