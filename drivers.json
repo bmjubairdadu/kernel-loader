@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "count": 22,
-  "generated_at": "2026-12-03T07:17:43Z",
-  "updated": "2026-12-03T07:17:43Z",
+  "count": 23,
+  "generated_at": "2026-12-03T08:09:31Z",
+  "updated": "2026-12-03T08:09:31Z",
   "drivers": [
     {
       "kernel": "4.9.337-DaisyForGaming",
@@ -264,6 +264,18 @@
       "file": "RT/4.14.141.ko",
       "sha256": "04448c98ca54f3c9cfaca55616069003880ccb8f5a6c47011744c4aaf40c93d6",
       "size": 21440,
+      "status": "Active",
+      "freeze_reason": "",
+      "freeze_mode": ""
+    },
+    {
+      "kernel": "4.19.127-perf-g7288046673d5",
+      "vermagic": "4.19.127-perf-g7288046673d5 SMP preempt mod_unload modversions aarch64",
+      "variant": "rt",
+      "label": "4.19.127-dandelion",
+      "file": "RT/4.19.127.ko",
+      "sha256": "7afe3f4cc3dbaea0e6468adb961b0e50a59c965c66e58977c943ce35174566c6",
+      "size": 23392,
       "status": "Active",
       "freeze_reason": "",
       "freeze_mode": ""
