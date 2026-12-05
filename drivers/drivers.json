@@ -1,8 +1,23 @@
 {
   "schema": 1,
-  "count": 0,
-  "generated_at": "2026-12-05T12:48:25Z",
-  "updated": "2026-12-05T12:48:25Z",
-  "drivers": [],
+  "count": 1,
+  "generated_at": "2026-12-05T13:15:31Z",
+  "updated": "2026-12-05T13:15:31Z",
+  "drivers": [
+    {
+      "kernel": "4.9.337-DaisyForGaming",
+      "vermagic": "4.9.337-DaisyForGaming SMP preempt mod_unload modversions aarch64",
+      "variant": "rt",
+      "label": "4.9.337",
+      "file": "RT/4.9.337.ko",
+      "sha256": "b4ac5be702ed08a6bdb3a041ca5fd73fa27fd613f1a3342ccbad5b5a0733e9a1",
+      "size": 84052,
+      "device": "daisy",
+      "model": "Mi A2 Lite",
+      "status": "Active",
+      "freeze_reason": "",
+      "freeze_mode": ""
+    }
+  ],
   "kill_reboot_drivers": []
 }
