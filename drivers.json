@@ -1,63 +1,61 @@
 {
-    "schema":  1,
-    "count":  4,
-    "generated_at":  "2026-12-05T17:31:12Z",
-    "updated":  "2026-12-05T17:31:12Z",
-    "drivers":  [
-                    {
-                        "kernel":  "4.9.337-DaisyForGaming",
-                        "vermagic":  "4.9.337-DaisyForGaming SMP preempt mod_unload modversions aarch64",
-                        "variant":  "paradise",
-                        "label":  "4.9.337",
-                        "file":  "paradise/4.9.337.ko",
-                        "sha256":  "b4ac5be702ed08a6bdb3a041ca5fd73fa27fd613f1a3342ccbad5b5a0733e9a1",
-                        "size":  84052,
-                        "uploaded_at":  "2026-12-05T13:29:01Z",
-                        "status":  "Active",
-                        "freeze_reason":  "",
-                        "freeze_mode":  ""
-                    },
-                    {
-                        "kernel":  "4.9.309-Chidori-Kernel",
-                        "vermagic":  "4.9.309-Chidori-Kernel SMP preempt mod_unload modversions aarch64",
-                        "variant":  "paradise",
-                        "label":  "4.9.309",
-                        "file":  "paradise/4.9.309.ko",
-                        "sha256":  "917d5ce7aa2bf3f9a48e450589176481db332b13101ce1030a4719abd02e4f00",
-                        "size":  82484,
-                        "uploaded_at":  "2026-12-05T16:29:26Z",
-                        "status":  "Active",
-                        "freeze_reason":  "",
-                        "freeze_mode":  ""
-                    },
-                    {
-                        "kernel":  "4.14.186-perf-g14b9756acb79",
-                        "vermagic":  "4.14.186-perf-g14b9756acb79 SMP preempt mod_unload modversions aarch64",
-                        "variant":  "paradise",
-                        "label":  "4.14.186",
-                        "file":  "paradise/4.14.186.ko",
-                        "sha256":  "70e4ce52af9b89aaa2205af4173d47e0073c4c5b9195ab73399729835ee27269",
-                        "size":  88932,
-                        "uploaded_at":  "2026-12-05T16:51:00Z",
-                        "status":  "Active",
-                        "freeze_reason":  "",
-                        "freeze_mode":  ""
-                    },
-                    {
-                        "kernel":  "4.14.113-gcf3f2f4ba-dirty",
-                        "vermagic":  "4.14.113-gcf3f2f4ba-dirty SMP preempt mod_unload modversions aarch64",
-                        "variant":  "paradise",
-                        "label":  "4.14.113",
-                        "file":  "paradise/4.14.113.ko",
-                        "sha256":  "1eb9bd7477ebbbc9c93874b224638ec905a95110861da3318068436c04f295bd",
-                        "size":  83884,
-                        "uploaded_at":  "2026-12-05T17:31:12Z",
-                        "status":  "Active",
-                        "freeze_reason":  "",
-                        "freeze_mode":  ""
-                    }
-                ],
-    "kill_reboot_drivers":  [
-
-                            ]
+    "schema": 1,
+    "count": 4,
+    "generated_at": "2026-12-05T18:53:21Z",
+    "updated": "2026-12-05T18:53:21Z",
+    "drivers": [
+        {
+            "kernel": "4.9.337-DaisyForGaming",
+            "vermagic": "4.9.337-DaisyForGaming SMP preempt mod_unload modversions aarch64",
+            "variant": "paradise",
+            "label": "4.9.337",
+            "file": "paradise/4.9.337.ko",
+            "sha256": "b4ac5be702ed08a6bdb3a041ca5fd73fa27fd613f1a3342ccbad5b5a0733e9a1",
+            "size": 84052,
+            "uploaded_at": "2026-12-05T13:29:01Z",
+            "status": "Active",
+            "freeze_reason": "",
+            "freeze_mode": ""
+        },
+        {
+            "kernel": "4.9.309-Chidori-Kernel",
+            "vermagic": "4.9.309-Chidori-Kernel SMP preempt mod_unload modversions aarch64",
+            "variant": "paradise",
+            "label": "4.9.309",
+            "file": "paradise/4.9.309.ko",
+            "sha256": "917d5ce7aa2bf3f9a48e450589176481db332b13101ce1030a4719abd02e4f00",
+            "size": 82484,
+            "uploaded_at": "2026-12-05T16:29:26Z",
+            "status": "Active",
+            "freeze_reason": "",
+            "freeze_mode": ""
+        },
+        {
+            "kernel": "4.14.186-perf-g14b9756acb79",
+            "vermagic": "4.14.186-perf-g14b9756acb79 SMP preempt mod_unload modversions aarch64",
+            "variant": "paradise",
+            "label": "4.14.186",
+            "file": "paradise/4.14.186.ko",
+            "sha256": "70e4ce52af9b89aaa2205af4173d47e0073c4c5b9195ab73399729835ee27269",
+            "size": 88932,
+            "uploaded_at": "2026-12-05T16:51:00Z",
+            "status": "Active",
+            "freeze_reason": "",
+            "freeze_mode": ""
+        },
+        {
+            "kernel": "4.14.113-gcf3f2f4ba-dirty",
+            "vermagic": "4.14.113-gcf3f2f4ba-dirty SMP preempt mod_unload modversions aarch64",
+            "variant": "paradise",
+            "label": "4.14.113",
+            "file": "paradise/4.14.113.ko",
+            "sha256": "dcbbcd1f2e0986ff9c088a5a748e91066b9507ab6e1f742d9dc8d5ad69005ad3",
+            "size": 87724,
+            "uploaded_at": "2026-12-05T18:53:21Z",
+            "status": "Active",
+            "freeze_reason": "",
+            "freeze_mode": ""
+        }
+    ],
+    "kill_reboot_drivers": []
 }
