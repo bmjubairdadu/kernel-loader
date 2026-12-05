@@ -31,7 +31,6 @@ val AccentViolet = Color(0xFFA855F7)
 
 val StatusOk = Color(0xFF00E676)
 
-val FamilyRt = LogoPink
 val FamilyRtDeep = Color(0xFF59125E)
 
 val GridLine = Color(0x0EFF62CA)

@@ -80,7 +80,7 @@ object DeviceReportCollector {
             }
             appendLine("FP        : ${fingerprint.take(140)}")
             appendLine("ROOT      : ${if (rootAvailable) "yes ($rootType)" else "no"}")
-            appendLine("BUNDLE    : ${bundleTried.ifBlank { "auto (RT → QX → built-in)" }}")
+            appendLine("BUNDLE    : ${bundleTried.ifBlank { "auto (Paradise)" }}")
             appendLine("DB MATCH  : $matchStatus")
             appendLine("VERMAGIC  : ${vermagic.ifBlank { procVersion.take(150) }}")
             if (vermagic.isNotBlank()) {

@@ -40,140 +40,108 @@ class KernelAuditor(private val ctx: Context) {
         if (modDisVal == "1") {
             blockerCount++
             onLine("- Kernel Module Subsystem: Locked (modules_disabled=1)", "ERR")
-            onLine("  - Issue: Module loading permanently disabled by kernel until reboot", "ERR")
-            onLine("  - Fix: Reboot device now to unlock module subsystem", "FIX")
+            onLine("  - Issue: Module loading permanently disabled until reboot", "ERR")
+            onLine("  - Fix: Reboot device to unlock module loading", "FIX")
         } else {
-            val procModRes = Shell.cmd("test -r /proc/modules").exec()
-            if (procModRes.isSuccess) {
-                onLine("- Kernel Module Subsystem: Supported (CONFIG_MODULES=y, unlocked)", "OK")
-            } else {
-                warnCount++
-                onLine("- Kernel Module Subsystem: Warning (/proc/modules restricted)", "WARN")
-            }
+            onLine("- Kernel Module Subsystem: Unlocked (CONFIG_MODULES=y)", "OK")
         }
 
         var sigEnforced = false
         var sigReason = ""
-        val cmdlineRes = Shell.cmd("cat /proc/cmdline 2>/dev/null").exec()
-        val cmdline = cmdlineRes.out.joinToString(" ")
+        val cmdline = Shell.cmd("cat /proc/cmdline 2>/dev/null").exec().out.joinToString(" ")
         if (cmdline.contains("module.sig_enforce=1") || cmdline.contains("sig_enforce=1")) {
             sigEnforced = true
             sigReason = "sig_enforce=1 in boot cmdline"
         }
-        val sysSigRes = Shell.cmd("cat /sys/module/module/parameters/sig_enforce 2>/dev/null").exec()
-        val sysSigVal = sysSigRes.out.firstOrNull()?.trim() ?: ""
+        val sysSigVal = Shell.cmd("cat /sys/module/module/parameters/sig_enforce 2>/dev/null").exec().out.firstOrNull()?.trim() ?: ""
         if (sysSigVal.equals("Y", ignoreCase = true) || sysSigVal == "1") {
             sigEnforced = true
             sigReason = "sig_enforce=Y in module parameters"
         }
-        if (!sigEnforced) {
-            val dmesgRes = Shell.cmd("dmesg 2>/dev/null | grep -E -i 'module verification failed|PKCS#7|signature' | tail -n 2").exec()
-            if (dmesgRes.out.isNotEmpty()) {
-                sigEnforced = true
-                sigReason = "PKCS#7 signature check active in kernel"
-            }
-        }
-
         if (sigEnforced) {
             blockerCount++
             onLine("- Module Signature: Enforced ($sigReason)", "ERR")
-            onLine("  - Issue: Kernel rejects unsigned drivers with Exec format error", "ERR")
-            onLine("  - Fix: Use a kernel with CONFIG_MODULE_SIG_FORCE=n or compile matching signed driver", "FIX")
+            onLine("  - Issue: Kernel rejects unsigned .ko modules", "ERR")
+            onLine("  - Fix: Disable sig_enforce or sign driver with kernel key", "FIX")
         } else {
-            onLine("- Module Signature: Disabled / Permissive (Unsigned drivers accepted)", "OK")
+            onLine("- Module Signature: Permissive (Unsigned .ko modules accepted)", "OK")
         }
 
-        val archRes = Shell.cmd("uname -m 2>/dev/null").exec()
-        val arch = archRes.out.firstOrNull()?.trim() ?: "unknown"
+        val arch = Shell.cmd("uname -m 2>/dev/null").exec().out.firstOrNull()?.trim() ?: "unknown"
         if (arch == "aarch64" || arch == "arm64") {
-            onLine("- Architecture: 64-bit ($arch / arm64-v8a)", "OK")
+            onLine("- Architecture: 64-bit ARM64 ($arch)", "OK")
         } else {
             blockerCount++
-            onLine("- Architecture: Incompatible ($arch is 32-bit)", "ERR")
-            onLine("  - Issue: 64-bit arm64-v8a kernel is required for drivers", "ERR")
-            onLine("  - Fix: Flash a 64-bit ROM / kernel", "FIX")
+            onLine("- Architecture: Incompatible ($arch is not arm64)", "ERR")
+            onLine("  - Fix: 64-bit ARM64 kernel is required for Paradise driver", "FIX")
         }
 
-        var hasDevtmpfs = false
-        val cfgRes = Shell.cmd("zcat /proc/config.gz 2>/dev/null | grep -E '^CONFIG_DEVTMPFS=y'").exec()
-        if (cfgRes.isSuccess && cfgRes.out.isNotEmpty()) {
-            hasDevtmpfs = true
+        val majorMinor = Regex("""^(\d+)\.(\d+)""").find(release)?.let {
+            val maj = it.groupValues[1].toIntOrNull() ?: 0
+            val min = it.groupValues[2].toIntOrNull() ?: 0
+            maj * 100 + min
+        } ?: 0
+
+        val cfgDump = Shell.cmd("zcat /proc/config.gz 2>/dev/null").exec().out
+        if (cfgDump.isNotEmpty()) {
+            val hasKallsyms = cfgDump.any { it.trim() == "CONFIG_KALLSYMS=y" }
+            val hasKprobes = cfgDump.any { it.trim() == "CONFIG_KPROBES=y" }
+            val hasPlt = cfgDump.any { it.trim() == "CONFIG_ARM64_MODULE_PLTS=y" }
+
+            if (hasKallsyms) {
+                onLine("- Symbol Lookup (KALLSYMS): Enabled", "OK")
+            } else {
+                blockerCount++
+                onLine("- Symbol Lookup (KALLSYMS): Disabled", "ERR")
+                onLine("  - Fix: Paradise requires CONFIG_KALLSYMS=y", "FIX")
+            }
+
+            if (majorMinor >= 507) {
+                if (hasKprobes) {
+                    onLine("- Kernel 5.7+ Kprobes Bridge: Enabled (CONFIG_KPROBES=y)", "OK")
+                } else {
+                    blockerCount++
+                    onLine("- Kernel 5.7+ Kprobes Bridge: Disabled", "ERR")
+                    onLine("  - Fix: Enable CONFIG_KPROBES=y for kallsyms_lookup_name on 5.7+", "FIX")
+                }
+            }
+            if (hasPlt) {
+                onLine("- ARM64 Module PLTs: Active", "INFO")
+            }
         } else {
-            val dfDev = Shell.cmd("df /dev 2>/dev/null | grep -i devtmpfs").exec()
-            if (dfDev.isSuccess && dfDev.out.isNotEmpty()) {
-                hasDevtmpfs = true
+            val hasProcKsym = Shell.cmd("test -r /proc/kallsyms").exec().isSuccess
+            if (hasProcKsym) {
+                onLine("- Symbol Lookup (/proc/kallsyms): Accessible", "OK")
+            } else {
+                warnCount++
+                onLine("- Kernel Config (/proc/config.gz): Unavailable (cannot inspect KPROBES/KALLSYMS)", "WARN")
             }
         }
 
-        var pltRequired = false
-        val cfgPlt = Shell.cmd("zcat /proc/config.gz 2>/dev/null | grep -E '^CONFIG_ARM64_MODULE_PLTS=y'").exec()
-        if (cfgPlt.isSuccess && cfgPlt.out.isNotEmpty()) {
-            pltRequired = true
-        }
-
-        if (blockerCount == 0) {
-            onLine("- Driver Loading Capability: Ready (Kernel module loading permitted)", "OK")
-        } else {
-            onLine("- Driver Loading Capability: Blocked (Resolve signature or root first)", "ERR")
-        }
-
-        val seRes = Shell.cmd("getenforce 2>/dev/null").exec()
-        val seMode = seRes.out.firstOrNull()?.trim() ?: "Enforcing"
-        val isPermissive = seMode.equals("Permissive", ignoreCase = true)
-
-        val modInstalled = Shell.cmd("test -d /data/adb/modules/kl_selinux_fix && ! test -f /data/adb/modules/kl_selinux_fix/disable").exec().isSuccess
-
-        onLine("- SELinux Mode: $seMode", if (isPermissive) "OK" else "INFO")
-
-        if (isPermissive) {
-            onLine("- Node Creation Permission: GRANTED (Permissive mode + direct VFS mknod)", "OK")
-        } else if (modInstalled) {
-            onLine("- Node Creation Permission: GRANTED (Kernel_SELinux_Node_Fixer + direct VFS mknod)", "OK")
-        } else {
-            onLine("- Node Creation Permission: GRANTED (Direct in-kernel VFS mknod, ueventd-free)", "OK")
-        }
-
-        if (hasDevtmpfs) {
-            onLine("- Node Auto-Creation (/dev): Direct VFS mknod (CONFIG_DEVTMPFS=y)", "OK")
-        } else {
-            onLine("- Node Auto-Creation (/dev): Direct VFS mknod (DEVTMPFS=n supported)", "OK")
-        }
-
-        if (pltRequired) {
-            onLine("- Kernel Memory Model: ARM64 Module PLTs active (Must include .init.plt in driver)", "INFO")
-        }
-
-        val nsTest = Shell.cmd("sh -c 'touch /dev/.kl_ns_chk 2>/dev/null' && test -f /dev/.kl_ns_chk && rm -f /dev/.kl_ns_chk").exec()
-        if (nsTest.isSuccess) {
-            onLine("- Mount Namespace: Global (Device node sharing operational)", "OK")
-        } else {
-            warnCount++
-            onLine("- Mount Namespace: Isolated Mode Detected", "WARN")
-            onLine("  - Fix: Set 'Mount Namespace Mode' to 'Global Namespace' in Magisk", "FIX")
-        }
+        val pltMajorHint = if (majorMinor in 318..612) "Supported ($release)" else "Experimental ($release)"
+        onLine("- Kernel Compatibility Range (3.18 - 6.12): $pltMajorHint", "OK")
+        onLine("- Paradise Transport: SYS_reboot + [eventpoll] anon FD (No /dev node required)", "OK")
 
         val candidates = OtaDriverStore.cachedCandidates(release, vermagic)
         if (candidates.isNotEmpty()) {
             val names = candidates.joinToString(", ") { it.file.substringAfterLast('/') }
             onLine("- Database Driver: Available ($names)", "OK")
         } else {
-            onLine("- Database Driver: No exact prebuilt driver found for $release", "WARN")
-            onLine("  - Fix: Compile driver from kernel source or tap 'SEND REPORT' below", "FIX")
+            onLine("- Database Driver: Not listed for $release (Use manual .ko picker or update DB)", "WARN")
         }
 
-        val candRes = Shell.cmd("for d in /dev/[b-z][aeiou][a-z][a-z][aeiou][a-z]; do [ -c \"\$d\" ] && echo \"\$d\"; done").exec()
-        val activeNodes = candRes.out.filter { it.isNotBlank() }
-        if (activeNodes.isNotEmpty()) {
-            onLine("- Stealth Device Node: Active (${activeNodes.first()} detected)", "OK")
+        val probe = DriverInstaller(ctx).verifyLoadDetailed { }
+        if (probe.ok) {
+            onLine("- Paradise Active Probe: ACTIVE (SYS_reboot -> [eventpoll] verified)", "OK")
         } else {
-            onLine("- Stealth Device Node: Ready (Position #1 supported)", "OK")
+            onLine("- Paradise Active Probe: Standby (Ready to load .ko module)", "INFO")
         }
 
         val totalIssues = blockerCount + warnCount
         if (blockerCount == 0 && warnCount == 0) {
-            onLine("- Audit Verdict: Kernel is 100% ready for driver load", "OK")
+            onLine("- Audit Verdict: Kernel is 100% ready for Paradise driver", "OK")
         } else if (blockerCount == 0) {
-            onLine("- Audit Verdict: Compatible ($warnCount non-critical notice(s))", "OK")
+            onLine("- Audit Verdict: Ready ($warnCount notice(s))", "OK")
         } else {
             onLine("- Audit Verdict: $blockerCount critical issue(s) detected — see fixes above", "ERR")
         }

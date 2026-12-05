@@ -46,6 +46,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
@@ -56,6 +57,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Storage
@@ -75,7 +77,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -127,6 +128,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 @Composable
 fun HomeScreen(
@@ -450,7 +454,9 @@ fun HomeScreen(
                     entries = supportedDrivers,
                     status = manifestStatus,
                     kernelRelease = kernelRelease,
-                    deviceVermagic = deviceVermagic.value
+                    deviceVermagic = deviceVermagic.value,
+                    canLoad = !loaded && !busy && rootAvailable,
+                    onSelectDriver = { entry -> viewModel.loadDatabaseDriver(context, entry) }
                 )
 
                 Spacer(Modifier.height(14.dp))
@@ -476,15 +482,6 @@ fun HomeScreen(
 }
 }
 }
-
-    val errorInfo = viewModel.loadErrorDialogData.value
-    if (errorInfo != null) {
-        DriverErrorDialog(
-            info = errorInfo,
-            onDismiss = { viewModel.dismissErrorDialog() },
-            onCopyLog = { viewModel.copyTerminalToClipboard(context) }
-        )
-    }
 
     val revokedMsg = viewModel.accessRevokedMessage.value
     if (revokedMsg != null) {
@@ -2033,7 +2030,9 @@ private fun KernelListSection(
     entries: List<OtaDriverStore.DriverEntry>,
     status: String,
     kernelRelease: String,
-    deviceVermagic: String = ""
+    deviceVermagic: String = "",
+    canLoad: Boolean = false,
+    onSelectDriver: (OtaDriverStore.DriverEntry) -> Unit = {}
 ) {
     SectionTitle(title = title, accent = accent) {
         if (status == "OK" && entries.isNotEmpty()) {
@@ -2096,7 +2095,7 @@ private fun KernelListSection(
                             val shortVm = e.shortVermagic()
                             val isThis = OtaDriverStore.isExactMatch(e, kernelRelease, deviceVermagic)
 
-                            Column(
+                            Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(8.dp))
@@ -2107,72 +2106,110 @@ private fun KernelListSection(
                                             else -> Color.Transparent
                                         }
                                     )
-                                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                                    .clickable(enabled = canLoad || e.isFrozen) {
+                                        onSelectDriver(e)
+                                    }
+                                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 val rowPurple = Color(0xFFA855F7)
                                 val rowBadgeColor = if (e.isFrozen) rowPurple else StatusOk
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "%02d.".format(idx + 1),
-                                        style = MonoTiny,
-                                        color = LogTimestamp,
-                                        modifier = Modifier.width(26.dp)
-                                    )
-                                    Text(
-                                        text = shortVm,
-                                        style = MonoSmall.copy(fontWeight = FontWeight.Bold),
-                                        color = when {
-                                            e.isFrozen -> rowPurple
-                                            isThis -> StatusOk
-                                            else -> TextPrimary
-                                        },
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Spacer(Modifier.width(6.dp))
-                                    val fileExt = e.file.substringAfterLast('.', "").lowercase()
-                                    val badgeLabel = if (fileExt.isNotEmpty()) ".$fileExt" else e.file.substringAfterLast('/')
-                                    DeviceBadge(
-                                        text = badgeLabel,
-                                        color = rowBadgeColor
-                                    )
-                                    if (e.isFrozen) {
-                                        Spacer(Modifier.width(5.dp))
-                                        DeviceBadge(text = "FREEZED", color = rowPurple)
-                                    } else if (isThis) {
-                                        Spacer(Modifier.width(5.dp))
-                                        DeviceBadge(text = thisDeviceBadge, color = StatusOk)
-                                    }
-                                }
-                                Row(
+                                Text(
+                                    text = "%02d.".format(idx + 1),
+                                    style = MonoTiny,
+                                    color = LogTimestamp,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.width(26.dp)
+                                )
+                                Column(
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(start = 26.dp, top = 2.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                        .weight(1f)
+                                        .padding(start = 2.dp)
                                 ) {
-                                    val metaParts = buildList {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = shortVm,
+                                            style = MonoSmall.copy(fontWeight = FontWeight.Bold),
+                                            color = when {
+                                                e.isFrozen -> rowPurple
+                                                isThis -> StatusOk
+                                                else -> TextPrimary
+                                            },
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        val fileExt = e.file.substringAfterLast('.', "").lowercase()
+                                        val badgeLabel = if (fileExt.isNotEmpty()) ".$fileExt" else e.file.substringAfterLast('/')
+                                        DeviceBadge(
+                                            text = badgeLabel,
+                                            color = rowBadgeColor
+                                        )
+                                        if (e.isFrozen) {
+                                            Spacer(Modifier.width(5.dp))
+                                            DeviceBadge(text = "FREEZED", color = rowPurple)
+                                        } else if (isThis) {
+                                            Spacer(Modifier.width(5.dp))
+                                            DeviceBadge(text = thisDeviceBadge, color = StatusOk)
+                                        }
+                                    }
+                                    Spacer(Modifier.height(3.dp))
+                                    val fileLine = buildList {
                                         add("file: ${e.file}")
                                         if (e.model.isNotBlank()) add("device: ${e.model}")
                                         else if (e.device.isNotBlank()) add("device: ${e.device}")
                                     }.joinToString(" · ")
                                     Text(
-                                        text = metaParts,
+                                        text = fileLine,
                                         style = MonoTiny,
                                         fontSize = 10.sp,
                                         color = TextMuted,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
+                                    val sizeText = if (e.size > 0L) formatDriverSize(e.size) else ""
+                                    val (dateText, timeText) = formatUploadDateTime(e.uploadedAt)
+                                    if (sizeText.isNotBlank() || dateText.isNotBlank() || timeText.isNotBlank()) {
+                                        Spacer(Modifier.height(5.dp))
+                                        Row(
+                                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            if (sizeText.isNotBlank()) {
+                                                TerminalMetaChip(
+                                                    icon = Icons.Default.Storage,
+                                                    text = sizeText,
+                                                    color = Color(0xFF38BDF8)
+                                                )
+                                            }
+                                            if (dateText.isNotBlank()) {
+                                                TerminalMetaChip(
+                                                    icon = Icons.Default.CalendarToday,
+                                                    text = dateText,
+                                                    color = AccentBlue
+                                                )
+                                            }
+                                            if (timeText.isNotBlank()) {
+                                                TerminalMetaChip(
+                                                    icon = Icons.Default.Schedule,
+                                                    text = timeText,
+                                                    color = Color(0xFF5EEAD4)
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
-                            HorizontalDivider(
-                                modifier = Modifier.padding(vertical = 2.dp),
-                                color = BorderSubtle.copy(alpha = 0.45f)
-                            )
+                            if (idx < entries.lastIndex) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(vertical = 2.dp),
+                                    color = BorderSubtle.copy(alpha = 0.45f)
+                                )
+                            }
                         }
                     }
                 }
@@ -2202,6 +2239,67 @@ private fun KernelListSection(
             }
         }
     }
+}
+
+@Composable
+private fun TerminalMetaChip(
+    icon: ImageVector,
+    text: String,
+    color: Color
+) {
+    Surface(
+        shape = RoundedCornerShape(5.dp),
+        color = color.copy(alpha = 0.11f),
+        border = BorderStroke(0.75.dp, color.copy(alpha = 0.36f))
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier.size(9.dp)
+            )
+            Spacer(Modifier.width(3.dp))
+            Text(
+                text = text,
+                style = MonoTiny,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Medium,
+                color = color,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+    }
+}
+
+private fun formatDriverSize(bytes: Long): String = when {
+    bytes >= 1024L * 1024L -> String.format(Locale.US, "%.2f MB", bytes / (1024.0 * 1024.0))
+    bytes >= 1024L -> String.format(Locale.US, "%.1f KB", bytes / 1024.0)
+    else -> "$bytes B"
+}
+
+private fun formatUploadDateTime(raw: String): Pair<String, String> {
+    val clean = raw.trim()
+    if (clean.isBlank()) return "" to ""
+    return runCatching {
+        val dateFmt = SimpleDateFormat("dd MMM yyyy", Locale.US)
+        val timeFmt = SimpleDateFormat("hh:mm a", Locale.US)
+        if (clean.contains('T')) {
+            val inFmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+            }
+            val parsed = inFmt.parse(clean.substringBefore('Z').substringBefore('.'))
+            if (parsed != null) dateFmt.format(parsed) to timeFmt.format(parsed) else clean.take(10) to ""
+        } else {
+            val inFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            val parsed = inFmt.parse(clean.take(10))
+            if (parsed != null) dateFmt.format(parsed) to "" else clean.take(10) to ""
+        }
+    }.getOrElse { clean.take(10) to "" }
 }
 
 @Composable

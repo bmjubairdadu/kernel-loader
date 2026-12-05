@@ -5,10 +5,8 @@ import android.os.SystemClock
 import android.provider.Settings
 import com.topjohnwu.superuser.Shell
 import java.io.File
-import kotlin.math.abs
 
 object DriverSessionManager {
-    private const val SESSION_FILE = "/dev/.kloder_session"
     private const val PREF_NAME = "kloder_driver_session"
     private const val KEY_BOOT_ID = "boot_id"
     private const val KEY_BOOT_COUNT = "boot_count"
@@ -46,14 +44,6 @@ object DriverSessionManager {
         0L
     }
 
-    private fun removeLegacySessionFile() {
-        try {
-            val p = ProcessBuilder("su", "-c", "rm -f $SESSION_FILE 2>/dev/null").start()
-            p.waitFor()
-        } catch (_: Exception) {
-        }
-    }
-
     fun markLoaded(
         context: Context,
         node: String,
@@ -85,7 +75,6 @@ object DriverSessionManager {
         if (curSha.isNotBlank()) editor.putString(KEY_DRIVER_SHA, curSha)
         if (curLabel.isNotBlank()) editor.putString(KEY_DRIVER_LABEL, curLabel)
         editor.apply()
-        removeLegacySessionFile()
     }
 
     fun getLoadedDriverFile(context: Context): String {
@@ -119,7 +108,6 @@ object DriverSessionManager {
     fun clearSession(context: Context) {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         prefs.edit().clear().apply()
-        removeLegacySessionFile()
     }
 
     fun isSessionActive(context: Context): Pair<Boolean, Triple<String, String, Boolean>> {
@@ -159,6 +147,10 @@ object DriverSessionManager {
         val node = prefs.getString(KEY_NODE, "") ?: ""
         val module = prefs.getString(KEY_MODULE, "") ?: ""
         val stealth = prefs.getBoolean(KEY_STEALTH, false)
+        if (!isLoaded) {
+            prefs.edit().clear().apply()
+            return Pair(false, Triple("", "", false))
+        }
         return Pair(true, Triple(node, module, stealth))
     }
 }

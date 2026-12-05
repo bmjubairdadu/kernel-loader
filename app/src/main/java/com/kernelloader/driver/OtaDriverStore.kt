@@ -12,9 +12,6 @@ import java.security.MessageDigest
 
 object OtaDriverStore {
 
-    private const val REMOTE_MANIFEST_URL = "https://raw.githubusercontent.com/bmjubairdadu/kernel-loader/drivers/drivers/drivers.json"
-    private const val REMOTE_DRIVER_BASE_URL = "https://raw.githubusercontent.com/bmjubairdadu/kernel-loader/drivers/drivers/"
-
     data class DriverEntry(
         val kernel: String,
         val vermagic: String,
@@ -25,6 +22,7 @@ object OtaDriverStore {
         val size: Long,
         val device: String = "",
         val model: String = "",
+        val uploadedAt: String = "",
         val isFrozen: Boolean = false,
         val freezeReason: String = "",
         val freezeMode: String = ""
@@ -85,7 +83,7 @@ object OtaDriverStore {
                 useCaches = false
                 setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
                 setRequestProperty("Pragma", "no-cache")
-                setRequestProperty("User-Agent", "KernelLoader/7.1")
+                setRequestProperty("User-Agent", "KernelLoader/7.2")
             }
             if (conn.responseCode == 200) {
                 val text = conn.inputStream.bufferedReader().use { it.readText() }
@@ -99,7 +97,6 @@ object OtaDriverStore {
         runCatching {
             File(context.cacheDir, "temp_drivers").deleteRecursively()
             File(context.filesDir, "drivers").deleteRecursively()
-            File(context.cacheDir, "ftl").deleteRecursively()
             context.cacheDir.listFiles()?.forEach { f ->
                 if (f.isFile && (f.name.endsWith(".ko", ignoreCase = true) ||
                         f.name.endsWith(".bin", ignoreCase = true) ||
@@ -135,7 +132,7 @@ object OtaDriverStore {
                 readTimeout = 150
                 useCaches = false
                 setRequestProperty("Cache-Control", "no-cache")
-                setRequestProperty("User-Agent", "KernelLoader/7.1")
+                setRequestProperty("User-Agent", "KernelLoader/7.2")
             }
             if (conn.responseCode == 200) {
                 conn.inputStream.use { it.readBytes() }
@@ -157,7 +154,7 @@ object OtaDriverStore {
                         useCaches = false
                         setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
                         setRequestProperty("Pragma", "no-cache")
-                        setRequestProperty("User-Agent", "KernelLoader/7.1")
+                        setRequestProperty("User-Agent", "KernelLoader/7.2")
                     }
                     if (conn.responseCode == 200) {
                         conn.inputStream.use { it.readBytes() }
@@ -188,7 +185,7 @@ object OtaDriverStore {
                         useCaches = false
                         setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
                         setRequestProperty("Pragma", "no-cache")
-                        setRequestProperty("User-Agent", "KernelLoader/7.1")
+                        setRequestProperty("User-Agent", "KernelLoader/7.2")
                         setRequestProperty("X-KernelLoader-Client", "Official")
                     }
                     if (conn.responseCode == 200) {
@@ -279,7 +276,7 @@ object OtaDriverStore {
                 connectTimeout = 300
                 readTimeout = 4000
                 useCaches = false
-                setRequestProperty("User-Agent", "KernelLoader/7.1")
+                setRequestProperty("User-Agent", "KernelLoader/7.2")
             }
             if (conn.responseCode == 200) {
                 val bytes = conn.inputStream.use { it.readBytes() }
@@ -312,7 +309,7 @@ object OtaDriverStore {
                             connectTimeout = 5000
                             readTimeout = 15000
                             instanceFollowRedirects = true
-                            setRequestProperty("User-Agent", "KernelLoader/7.1")
+                            setRequestProperty("User-Agent", "KernelLoader/7.2")
                             setRequestProperty("X-KernelLoader-Client", "Official")
                             setRequestProperty("Cache-Control", "no-cache")
                         }
@@ -543,7 +540,7 @@ object OtaDriverStore {
     private fun parseManifest(json: String): Manifest {
         val root = JSONObject(json)
         val schema = root.optInt("schema", 1)
-        val gen = root.optString("generated_at", "")
+        val gen = root.optString("generated_at", "").ifBlank { root.optString("updated", "") }
         val killArr = root.optJSONArray("kill_reboot_drivers") ?: JSONArray()
         val killList = ArrayList<String>(killArr.length())
         for (i in 0 until killArr.length()) {
@@ -591,6 +588,11 @@ object OtaDriverStore {
                 .ifBlank { vm.split(' ').firstOrNull().orEmpty() }
                 .ifBlank { o.optString("label", "") }
             if (file.isBlank() || (k.isBlank() && vm.isBlank())) continue
+            val uploadedAt = o.optString("uploaded_at", "")
+                .ifBlank { o.optString("updated_at", "") }
+                .ifBlank { o.optString("date", "") }
+                .ifBlank { gen }
+                .trim()
             out += DriverEntry(
                 kernel = k,
                 vermagic = vm,
@@ -601,6 +603,7 @@ object OtaDriverStore {
                 size = o.optLong("size", 0L),
                 device = o.optString("device", ""),
                 model = o.optString("model", ""),
+                uploadedAt = uploadedAt,
                 isFrozen = isFrozen,
                 freezeReason = freezeReason,
                 freezeMode = freezeMode

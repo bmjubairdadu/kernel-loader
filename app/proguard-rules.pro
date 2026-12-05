@@ -29,9 +29,6 @@
     private void writeObject(java.io.ObjectOutputStream);
     private void readObject(java.io.ObjectInputStream);
 }
--keep class com.kernelloader.update.AppUpdateChecker$** { *; }
--keep class com.kernelloader.driver.OtaDriverStore$** { *; }
--keep class com.kernelloader.security.SecurityShield { *; }
 -dontwarn org.jetbrains.annotations.**
 
 # Strip all logging and print statements from bytecode

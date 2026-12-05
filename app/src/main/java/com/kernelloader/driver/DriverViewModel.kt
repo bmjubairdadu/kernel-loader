@@ -2,12 +2,9 @@ package com.kernelloader.driver
 
 import android.app.Activity
 import android.app.Application
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.widget.Toast
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
@@ -59,7 +56,6 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
     var kernelCheckStatus = mutableStateOf("IDLE")
     var kernelCheckIssuesCount = mutableStateOf(0)
     var kernelCheckHasBlockers = mutableStateOf(false)
-    var loadErrorDialogData = mutableStateOf<DriverErrorInfo?>(null)
 
     val terminalLines = mutableStateListOf<TerminalLine>()
 
@@ -95,12 +91,6 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun dismissAccessRevoked() {
-        if (!ControllerApiClient.isAccessRevoked(getApplication())) {
-            accessRevokedMessage.value = null
-        }
-    }
-
     fun refreshDriverState(context: Context? = null) {
         val appCtx = context ?: getApplication()
         val (active, info) = DriverSessionManager.isSessionActive(appCtx)
@@ -116,19 +106,6 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
             hiddenLoaded.value = false
             loadedModuleName.value = ""
             driverModule.value = ""
-        }
-    }
-
-    fun dismissErrorDialog() {
-        loadErrorDialogData.value = null
-    }
-
-    fun copyTerminalToClipboard(context: Context) {
-        try {
-            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            cm?.setPrimaryClip(ClipData.newPlainText("KernelLoader Log", getTerminalText()))
-            Toast.makeText(context, "Terminal log copied", Toast.LENGTH_SHORT).show()
-        } catch (_: Exception) {
         }
     }
 
@@ -343,7 +320,7 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
         currentLoadJob = null
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                Shell.cmd("rm -rf /data/local/tmp/ftl /data/tmpf 2>/dev/null").exec()
+                Shell.cmd("rm -rf /data/local/tmp/kloader* /data/local/tmp/*.ko 2>/dev/null").exec()
             } catch (_: Exception) {
             }
             withContext(Dispatchers.Main) {
@@ -401,7 +378,13 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
             clean.startsWith("MODULE=") ||
             clean.startsWith("RESIDENT=") ||
             clean.startsWith("ERROR=") ||
+            clean.startsWith("ERRNO=") ||
             clean.startsWith("STEALTH=") ||
+            clean.startsWith("MODE=") ||
+            clean.startsWith("BASE=") ||
+            clean.startsWith("PADDR=") ||
+            clean.startsWith("ELF=") ||
+            clean.startsWith("WRITE_OK=") ||
             clean.startsWith("IN_USE=") ||
             clean.startsWith("OWNER_PID=") ||
             clean.startsWith("module :") ||
@@ -481,7 +464,7 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                     tlog("Loading driver into kernel...", "CMD")
                     val res = try {
                         withContext(Dispatchers.IO) {
-                            installer.installBytes(driverBytes, cand.file) { line ->
+                            installer.installBytes(driverBytes, cand.file, allowLegacyDevNode = false) { line ->
                                 logFilteredInstallerLine(line)
                             }
                         }
@@ -493,23 +476,88 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                     finalResult = res
                     if (res.ok) {
                         delay(60L)
-                        runCatching {
-                            ReportPackBuilder.wipeReportDir(context)
-                            Shell.cmd(
-                                "rm -rf /data/local/tmp/kloader* /data/local/tmp/*.ko /data/local/tmp/*.bin /data/local/tmp/*.dat /data/local/tmp/ftl /data/tmpf /data/.km_* /dev/.kloder_session /dev/.kl_ns_chk 2>/dev/null",
-                                "dmesg -c >/dev/null 2>&1",
-                                "logcat -c 2>/dev/null"
-                            ).exec()
-                            tlog("[+] Cleanup [Post-Load]: wiped report_pack, temp files, dmesg & logcat", "OK")
-                        }
+                        postLoadCleanup(context)
                         applyInstallResult(res, release, driverFile = cand.file, driverSha = cand.sha256, driverLabel = cand.label)
                         break
                     }
                 }
 
-                if (!finalResult.ok) {
-                    applyInstallResult(finalResult, release)
+            if (!finalResult.ok) {
+                applyInstallResult(finalResult, release)
+            }
+        } catch (_: CancellationException) {
+        } catch (e: Exception) {
+            autoLoadOk.value = false
+            lastLoadError.value = e.message ?: "error"
+            autoLoadStatus.value = "Error: ${e.message}"
+            tlog("Error: ${e.message}", "ERR")
+        } finally {
+            isBusy.value = false
+            busyStep.value = ""
+            currentLoadJob = null
+        }
+    }
+}
+
+    fun loadDatabaseDriver(
+        context: Context,
+        entry: OtaDriverStore.DriverEntry
+    ) {
+        if (isBusy.value) return
+        if (entry.isFrozen) {
+            val reason = entry.freezeReason.ifBlank { ControllerApiClient.REVOKED_POPUP_MESSAGE }
+            accessRevokedMessage.value = reason
+            tlog("Driver is freezed: $reason", "WARN")
+            return
+        }
+        if (ControllerApiClient.isAccessRevoked(context)) {
+            val reason = ControllerApiClient.getRevokedReason(context)
+            accessRevokedMessage.value = reason
+            tlog(reason, "ERR")
+            return
+        }
+        val fileDisp = entry.file.substringAfterLast('/')
+        currentLoadJob = viewModelScope.launch {
+            isBusy.value = true
+            busyStep.value = "Checking device..."
+            autoLoadStatus.value = "Preparing $fileDisp..."
+            autoLoadOk.value = null
+            lastLoadError.value = ""
+            lastBundleTried.value = entry.stem()
+            try {
+                val (rootOk, release) = runPreLoadDeviceCheck()
+                if (!rootOk) return@launch
+
+                busyStep.value = "Downloading $fileDisp..."
+                tlog("Manual database selection: $fileDisp (${entry.shortVermagic()})", "CMD")
+                val driverBytes = withContext(Dispatchers.IO) {
+                    OtaDriverStore.downloadDriverBytes(context, entry) { }
                 }
+                if (driverBytes == null || driverBytes.isEmpty()) {
+                    tlog("Failed to download driver: $fileDisp", "ERR")
+                    applyInstallResult(DriverInstaller.Result(ok = false, error = "download_failed"), entry.shortVermagic())
+                    return@launch
+                }
+
+                busyStep.value = "Loading $fileDisp..."
+                tlog("Loading selected driver via Paradise...", "CMD")
+                val installer = DriverInstaller(context)
+                val res = try {
+                    withContext(Dispatchers.IO) {
+                        installer.installBytes(driverBytes, entry.file, allowLegacyDevNode = false) { line ->
+                            logFilteredInstallerLine(line)
+                        }
+                    }
+                } finally {
+                    driverBytes.fill(0)
+                    OtaDriverStore.cleanTempDrivers(context)
+                }
+
+                if (res.ok) {
+                    delay(60L)
+                    postLoadCleanup(context)
+                }
+                applyInstallResult(res, release.ifBlank { entry.shortVermagic() }, driverFile = entry.file, driverSha = entry.sha256, driverLabel = entry.label)
             } catch (_: CancellationException) {
             } catch (e: Exception) {
                 autoLoadOk.value = false
@@ -530,7 +578,8 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
             u.contains("no_driver_for") -> "Database lookup (no matching driver found)"
             u.contains("script_missing") -> "Script staging (script file missing)"
             u.contains("module_not_loaded") -> "Kernel module load (insmod)"
-            u.contains("node_not_created") -> "Device node creation"
+            u.contains("paradise_handshake") || u.contains("paradise_inactive") -> "Paradise SYS_reboot handshake"
+            u.contains("get_mod_base") || u.contains("read_mem") || u.contains("write_mem") -> "Paradise IOCTL verification"
             u.contains("vermagic") || u.contains("exec format") -> "Kernel vermagic mismatch"
             u.contains("key was rejected") || u.contains("required key") || u.contains("signature") -> "Kernel module signature check"
             u.contains("unknown symbol") || u.contains("disagrees about version") -> "Kernel symbol version mismatch"
@@ -549,8 +598,9 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
         if (res.ok) {
             val mod = res.module.ifBlank { DriverInstaller.DEFAULT_MODULE }
             val node = res.node.trim()
-            val isStealth = res.rawLog.contains("STEALTH=1") || res.rawLog.contains("stealth")
-            val displayLabel = if (isStealth) "Stealth" else mod
+            val isLegacyNode = node.startsWith("/dev/")
+            val isStealth = !isLegacyNode && (node == DriverInstaller.PARADISE_CHANNEL || res.rawLog.contains("STEALTH=1"))
+            val displayLabel = if (isStealth) "Stealth" else "Legacy"
             driverLoaded.value = true
             hiddenLoaded.value = isStealth
             loadedModuleName.value = displayLabel
@@ -572,7 +622,7 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
             }
             verifyStatus.value = "PASS"
             verifyDetail.value = if (node.isNotBlank()) "$displayLabel · $node" else displayLabel
-            val stealthText = if (isStealth) "Stealth Mode" else "Standard Mode"
+            val stealthText = if (isStealth) "Paradise Stealth Mode" else "Legacy /dev Node"
             val nodePart = if (node.isNotBlank()) " · Node: $node" else ""
             if (res.alreadyLoaded) {
                 tlog("Driver already active ($stealthText$nodePart)", "OK")
@@ -586,10 +636,8 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
             val err = res.error.ifBlank { "exit=${res.exitCode}" }
             lastLoadError.value = err
             autoLoadStatus.value = "Failed ($err)"
-            val errInfo = DriverErrorInfo.fromError(err, res.rawLog)
-            loadErrorDialogData.value = errInfo
             val whereFailed = detectFailureLocation(err, res.rawLog)
-            tlog("Driver load failed ($targetLabel): ${errInfo.titleEn}", "ERR")
+            tlog("Driver load failed ($targetLabel): $err", "ERR")
             tlog("Stage: $whereFailed", "WARN")
             withContext(Dispatchers.IO) {
                 try {
@@ -681,7 +729,7 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                 val installer = DriverInstaller(context)
                 val res = try {
                     withContext(Dispatchers.IO) {
-                        installer.installBytes(rawBytes.copyOf(), fileName) { line ->
+                        installer.installBytes(rawBytes.copyOf(), fileName, allowLegacyDevNode = true) { line ->
                             logFilteredInstallerLine(line)
                         }
                     }
@@ -692,15 +740,7 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                 }
                 if (res.ok) {
                     delay(60L)
-                    runCatching {
-                        ReportPackBuilder.wipeReportDir(context)
-                        Shell.cmd(
-                            "rm -rf /data/local/tmp/kloader* /data/local/tmp/*.ko /data/local/tmp/*.bin /data/local/tmp/*.dat /data/local/tmp/ftl /data/tmpf /data/.km_* /dev/.kloder_session /dev/.kl_ns_chk 2>/dev/null",
-                            "dmesg -c >/dev/null 2>&1",
-                            "logcat -c 2>/dev/null"
-                        ).exec()
-                        tlog("[+] Cleanup [Post-Load]: wiped report_pack, temp files, dmesg & logcat", "OK")
-                    }
+                    postLoadCleanup(context)
                     pickedFileName.value = ""
                 }
                 applyInstallResult(res, fileName, driverFile = fileName)
@@ -715,6 +755,18 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                 busyStep.value = ""
                 currentLoadJob = null
             }
+        }
+    }
+
+    private fun postLoadCleanup(context: Context) {
+        runCatching {
+            ReportPackBuilder.wipeReportDir(context)
+            Shell.cmd(
+                "rm -rf /data/local/tmp/kloader* /data/local/tmp/*.ko /data/local/tmp/*.bin /data/local/tmp/*.dat 2>/dev/null",
+                "dmesg -c >/dev/null 2>&1",
+                "logcat -c 2>/dev/null"
+            ).exec()
+            tlog("[+] Cleanup [Post-Load]: wiped report_pack, temp files, dmesg & logcat", "OK")
         }
     }
 
@@ -733,10 +785,8 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                 try {
                     OtaDriverStore.cleanTempDrivers(context)
                     ReportPackBuilder.wipeReportDir(context)
-                    File(context.filesDir, "direct_inject_arm64").delete()
-                    File(context.filesDir, "khack_client_arm64").delete()
+                    File(context.filesDir, DriverInstaller.HELPER_BIN_NAME).delete()
                     File(context.filesDir, "logs").deleteRecursively()
-                    File(context.cacheDir, "ftl").deleteRecursively()
                     File(context.cacheDir, "report_pack").deleteRecursively()
                     context.cacheDir.listFiles()?.forEach { f ->
                         if (f.isFile && (f.name.endsWith(".sh", ignoreCase = true) ||
@@ -753,7 +803,7 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                 }
                 try {
                     Shell.cmd(
-                        "rm -rf /data/local/tmp/kloader* /data/local/tmp/*.ko /data/local/tmp/*.bin /data/local/tmp/*.dat /data/local/tmp/ftl /data/tmpf /data/local/tmp/kl_update.apk /data/.km_* /dev/.kloder_session /dev/.kl_ns_chk 2>/dev/null",
+                        "rm -rf /data/local/tmp/kloader* /data/local/tmp/*.ko /data/local/tmp/*.bin /data/local/tmp/*.dat /data/local/tmp/kl_update.apk 2>/dev/null",
                         "dmesg -c >/dev/null 2>&1",
                         "logcat -c 2>/dev/null"
                     ).exec()
@@ -833,9 +883,7 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                 val appCtx = context ?: getApplication()
                 val (_, cachedInfo) = DriverSessionManager.isSessionActive(appCtx)
                 val installer = DriverInstaller(appCtx)
-                val release = (RootChecker.getKernelRelease() ?: System.getProperty("os.version") ?: "").trim()
-                val defaultMod = DriverInstaller.DEFAULT_MODULE
-                val targetMod = cachedInfo.second.ifBlank { defaultMod }
+                val targetMod = cachedInfo.second.ifBlank { DriverInstaller.DEFAULT_MODULE }
                 val vr = installer.verifyLoadDetailed(targetMod) { line ->
                     formatVerifyLine(line)?.let { (msg, type) -> tlog(msg, type) }
                 }
@@ -853,55 +901,34 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                     return@withContext
                 }
 
-                val activeNode = vr.node?.takeIf { it.isNotBlank() } ?: installer.findNode().orEmpty()
-                val displayLabel = if (vr.stealth) "Stealth" else targetMod
-                DriverSessionManager.markLoaded(appCtx, activeNode.ifBlank { "dynamic" }, targetMod, vr.stealth)
+                val activeNode = vr.node?.takeIf { it.isNotBlank() } ?: DriverInstaller.PARADISE_CHANNEL
+                val displayLabel = if (vr.stealth) "Stealth" else "Legacy"
+                DriverSessionManager.markLoaded(appCtx, activeNode, targetMod, vr.stealth)
 
-                if (vr.inUse) {
-                    val ownerNote = if (vr.ownerPid > 0) " (PID ${vr.ownerPid})" else ""
-                    withContext(Dispatchers.Main) {
-                        driverLoaded.value = true
-                        hiddenLoaded.value = vr.stealth
-                        loadedModuleName.value = displayLabel
-                        driverModule.value = if (activeNode.isNotBlank()) "$displayLabel ($activeNode)" else displayLabel
+                tlog("Running live IOCTL base + R/W test on $activeNode...", "CMD")
+                val (rwOk, detail) = installer.testReadWrite(android.os.Process.myPid()) { line ->
+                    when {
+                        line.startsWith("BASE=") -> tlog("libc.so base: ${line.substringAfter("BASE=")}", "INFO")
+                        line.startsWith("PADDR=") -> tlog("Physical addr: ${line.substringAfter("PADDR=")}", "INFO")
+                        line.startsWith("ELF=") -> tlog("ELF header: ${line.substringAfter("ELF=")}", "OK")
+                        line.startsWith("WRITE_OK=") -> tlog("Write/readback canary: ${line.substringAfter("WRITE_OK=")}", "OK")
+                        else -> tlog(line, if (line.lowercase().contains("7f 45 4c 46")) "OK" else "INFO")
+                    }
+                }
+                withContext(Dispatchers.Main) {
+                    driverLoaded.value = true
+                    hiddenLoaded.value = vr.stealth
+                    loadedModuleName.value = displayLabel
+                    driverModule.value = "$displayLabel ($activeNode)"
+                    if (rwOk) {
                         verifyStatus.value = "PASS"
-                        verifyDetail.value = "Active in use$ownerNote · $activeNode"
+                        verifyDetail.value = "R/W OK · $activeNode"
+                        tlog("Live R/W verified: $detail", "OK")
+                    } else {
+                        verifyStatus.value = "FAIL"
+                        verifyDetail.value = "R/W FAILED · $activeNode"
+                        tlog("Live R/W test failed: $detail", "ERR")
                     }
-                    tlog("Node $activeNode is open by client$ownerNote (close tool first for standalone R/W test)", "OK")
-                } else if (activeNode.startsWith("/dev/")) {
-                    tlog("Running live IOCTL base + read test on $activeNode...", "CMD")
-                    val (rwOk, detail) = installer.testReadWrite(activeNode, android.os.Process.myPid()) { line ->
-                        when {
-                            line.startsWith("BASE=") -> tlog("libc.so base: ${line.substringAfter("BASE=")}", "INFO")
-                            line.startsWith("WRITE_OK=") -> tlog("Write/readback canary: ${line.substringAfter("WRITE_OK=")}", "OK")
-                            else -> tlog(line, if (line.lowercase().contains("7f 45 4c 46")) "OK" else "INFO")
-                        }
-                    }
-                    withContext(Dispatchers.Main) {
-                        driverLoaded.value = true
-                        hiddenLoaded.value = vr.stealth
-                        loadedModuleName.value = displayLabel
-                        driverModule.value = "$displayLabel ($activeNode)"
-                        if (rwOk) {
-                            verifyStatus.value = "PASS"
-                            verifyDetail.value = "R/W OK · $activeNode"
-                            tlog("Live R/W verified: $detail", "OK")
-                        } else {
-                            verifyStatus.value = "FAIL"
-                            verifyDetail.value = "R/W FAILED · $activeNode"
-                            tlog("Live R/W test failed: $detail", "ERR")
-                        }
-                    }
-                } else {
-                    withContext(Dispatchers.Main) {
-                        driverLoaded.value = true
-                        hiddenLoaded.value = vr.stealth
-                        loadedModuleName.value = displayLabel
-                        driverModule.value = displayLabel
-                        verifyStatus.value = "PASS"
-                        verifyDetail.value = "$displayLabel · dynamic"
-                    }
-                    tlog("Driver active ($displayLabel · no /dev node to test)", "OK")
                 }
             }
             isBusy.value = false
@@ -931,17 +958,15 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                     val app = getApplication<Application>()
                     val installer = DriverInstaller(app)
                     val (_, cachedInfo) = DriverSessionManager.isSessionActive(app)
-                    val release = (RootChecker.getKernelRelease() ?: System.getProperty("os.version") ?: "").trim()
-                    val defaultMod = DriverInstaller.DEFAULT_MODULE
-                    val targetMod = cachedInfo.second.ifBlank { defaultMod }
+                    val targetMod = cachedInfo.second.ifBlank { DriverInstaller.DEFAULT_MODULE }
                     val vr = installer.verifyLoadDetailed(targetMod) { line ->
                         formatVerifyLine(line)?.let { (msg, type) -> tlog(msg, type) }
                     }
                     passed = vr.ok
                     if (passed) {
-                        val activeNode = vr.node?.takeIf { it.isNotBlank() } ?: installer.findNode() ?: "dynamic"
+                        val activeNode = vr.node?.takeIf { it.isNotBlank() } ?: DriverInstaller.PARADISE_CHANNEL
                         val displayLabel = if (vr.stealth) "Stealth" else targetMod
-                        summaryDetail = if (activeNode.isNotBlank()) "$displayLabel · $activeNode" else displayLabel
+                        summaryDetail = "$displayLabel · $activeNode"
                         DriverSessionManager.markLoaded(app, activeNode, targetMod, vr.stealth)
                         withContext(Dispatchers.Main) {
                             driverLoaded.value = true
