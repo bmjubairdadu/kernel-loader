@@ -1,8 +1,8 @@
 {
     "schema":  1,
     "count":  2,
-    "generated_at":  "2026-12-05T15:43:50Z",
-    "updated":  "2026-12-05T15:43:50Z",
+    "generated_at":  "2026-12-05T15:58:29Z",
+    "updated":  "2026-12-05T15:58:29Z",
     "drivers":  [
                     {
                         "kernel":  "4.9.337-DaisyForGaming",
@@ -26,9 +26,9 @@
                         "sha256":  "ef8e812661673aa81a652a737f2daae1f1f68e5898c776cd31bb84d512514f91",
                         "size":  82484,
                         "uploaded_at":  "2026-12-05T15:43:50Z",
-                        "status":  "Active",
-                        "freeze_reason":  "",
-                        "freeze_mode":  ""
+                        "status":  "Frozen",
+                        "freeze_reason":  "Rebuilding against matching kernel source",
+                        "freeze_mode":  "Soft"
                     }
                 ],
     "kill_reboot_drivers":  [
