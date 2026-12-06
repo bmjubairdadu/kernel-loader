@@ -114,9 +114,9 @@
                         "variant":  "paradise",
                         "label":  "4.14.190a",
                         "file":  "paradise/4.14.190a.ko",
-                        "sha256":  "6cda4a35f91d6c178b602736bfed42d84b39c7541f348fe9ab4095dfe1fcb1b4",
-                        "size":  112268,
-                        "uploaded_at":  "2026-12-06T13:41:42Z",
+                        "sha256":  "e8d3921273606c1b74eae09249feb89baddb0968aefdf7200a3d347f15ce46a8",
+                        "size":  116324,
+                        "uploaded_at":  "2026-12-06T14:08:47Z",
                         "status":  "Active",
                         "freeze_reason":  "",
                         "freeze_mode":  ""
