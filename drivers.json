@@ -1,8 +1,8 @@
 {
     "schema":  1,
-    "count":  9,
-    "generated_at":  "2026-12-06T13:41:42Z",
-    "updated":  "2026-12-06T13:41:42Z",
+    "count":  10,
+    "generated_at":  "2026-12-06T14:40:51Z",
+    "updated":  "2026-12-06T14:40:51Z",
     "drivers":  [
                     {
                         "kernel":  "4.9.337-DaisyForGaming",
@@ -117,6 +117,19 @@
                         "sha256":  "e8d3921273606c1b74eae09249feb89baddb0968aefdf7200a3d347f15ce46a8",
                         "size":  116324,
                         "uploaded_at":  "2026-12-06T14:08:47Z",
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
+                    },
+                    {
+                        "kernel":  "4.19.127-perf-g7288046673d5",
+                        "vermagic":  "4.19.127-perf-g7288046673d5 SMP preempt mod_unload modversions aarch64",
+                        "variant":  "paradise",
+                        "label":  "4.19.127",
+                        "file":  "paradise/4.19.127.ko",
+                        "sha256":  "d68aac6ceac7326a4ae075e590ab83f5f1b25ecd523064c42dc079a8495ea4fb",
+                        "size":  113996,
+                        "uploaded_at":  "2026-12-06T14:40:51Z",
                         "status":  "Active",
                         "freeze_reason":  "",
                         "freeze_mode":  ""
