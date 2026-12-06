@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "count": 12,
-  "generated_at": "2026-12-06T18:50:46Z",
-  "updated": "2026-12-06T18:50:46Z",
+  "count": 13,
+  "generated_at": "2026-12-06T19:30:41Z",
+  "updated": "2026-12-06T19:30:41Z",
   "drivers": [
     {
       "kernel": "4.9.337-DaisyForGaming",
@@ -156,6 +156,19 @@
       "sha256": "61196ba0122bd8c8ea7ff1b38c91f0b433e8ef10cd1138667256ced733584fbd",
       "size": 172612,
       "uploaded_at": "2026-12-06T18:50:46Z",
+      "status": "Active",
+      "freeze_reason": "",
+      "freeze_mode": ""
+    },
+    {
+      "kernel": "5.10.209-android12-9-g083d7dda3195-ab1749095836",
+      "vermagic": "5.10.209-android12-9-g083d7dda3195-ab1749095836 SMP preempt mod_unload modversions aarch64",
+      "variant": "paradise",
+      "label": "5.10.209",
+      "file": "paradise/5.10.209.ko",
+      "sha256": "1c1857514953b1be4b9dd13828772f034842d6a1dffb9cc6742b385963d3bedd",
+      "size": 171716,
+      "uploaded_at": "2026-12-06T19:30:41Z",
       "status": "Active",
       "freeze_reason": "",
       "freeze_mode": ""
