@@ -1,8 +1,8 @@
 {
     "schema":  1,
     "count":  12,
-    "generated_at":  "2026-12-06T18:30:45Z",
-    "updated":  "2026-12-06T18:30:45Z",
+    "generated_at":  "2026-12-06T18:36:20Z",
+    "updated":  "2026-12-06T18:36:20Z",
     "drivers":  [
                     {
                         "kernel":  "4.9.337-DaisyForGaming",
@@ -149,13 +149,13 @@
                     },
                     {
                         "kernel":  "5.15.202-Ecstasy-v1.2+",
-                        "vermagic":  "5.15.41 SMP preempt mod_unload modversions aarch64",
+                        "vermagic":  "5.15.202-Ecstasy-v1.2+ SMP preempt mod_unload modversions aarch64",
                         "variant":  "paradise",
                         "label":  "5.15.41",
                         "file":  "paradise/5.15.41.ko",
-                        "sha256":  "7886ad9ca37cede5f047d7439e91226028e3963ffc5e12e4eaf58e560e14da96",
+                        "sha256":  "e4e10df2f63f9d5b3a72275181b60f6e2cfe81c08082928a906413a7f7a4264f",
                         "size":  172580,
-                        "uploaded_at":  "2026-12-06T18:30:45Z",
+                        "uploaded_at":  "2026-12-06T18:36:20Z",
                         "status":  "Active",
                         "freeze_reason":  "",
                         "freeze_mode":  ""
