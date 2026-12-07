@@ -1,8 +1,8 @@
 {
     "schema":  1,
     "count":  20,
-    "generated_at":  "2026-12-07T06:25:04Z",
-    "updated":  "2026-12-07T06:25:04Z",
+    "generated_at":  "2026-12-07T06:30:36Z",
+    "updated":  "2026-12-07T06:30:36Z",
     "drivers":  [
                     {
                         "kernel":  "4.9.337-DaisyForGaming",
@@ -156,9 +156,9 @@
                         "sha256":  "61196ba0122bd8c8ea7ff1b38c91f0b433e8ef10cd1138667256ced733584fbd",
                         "size":  172612,
                         "uploaded_at":  "2026-12-06T18:50:46Z",
-                        "status":  "Active",
-                        "freeze_reason":  "",
-                        "freeze_mode":  ""
+                        "status":  "Frozen",
+                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
+                        "freeze_mode":  "freeze_reboot"
                     },
                     {
                         "kernel":  "5.10.209-android12-9-g083d7dda3195-ab1749095836",
