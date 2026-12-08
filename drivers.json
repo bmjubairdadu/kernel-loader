@@ -1,8 +1,8 @@
 {
     "schema":  1,
     "count":  24,
-    "generated_at":  "2026-12-08T15:19:19Z",
-    "updated":  "2026-12-08T15:19:19Z",
+    "generated_at":  "2026-12-08T15:30:30Z",
+    "updated":  "2026-12-08T15:30:30Z",
     "drivers":  [
                     {
                         "kernel":  "4.9.337-DaisyForGaming",
@@ -309,9 +309,9 @@
                         "variant":  "paradise",
                         "label":  "4.19.191e",
                         "file":  "paradise/4.19.191e.ko",
-                        "sha256":  "979fb83a9601f89d725f139161a9dfda294e1a114055564bc723f1316bc8c96e",
-                        "size":  147980,
-                        "uploaded_at":  "2026-12-08T15:19:19Z",
+                        "sha256":  "593ff1e934985e0027f23c072a4d20fd15fc9df9086e146c8b0d7168777152e6",
+                        "size":  152844,
+                        "uploaded_at":  "2026-12-08T15:30:30Z",
                         "status":  "Active",
                         "freeze_reason":  "",
                         "freeze_mode":  ""
