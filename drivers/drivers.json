@@ -1,8 +1,8 @@
 {
     "schema":  1,
-    "count":  23,
-    "generated_at":  "2026-12-07T20:48:18Z",
-    "updated":  "2026-12-07T20:48:18Z",
+    "count":  24,
+    "generated_at":  "2026-12-08T15:19:19Z",
+    "updated":  "2026-12-08T15:19:19Z",
     "drivers":  [
                     {
                         "kernel":  "4.9.337-DaisyForGaming",
@@ -302,6 +302,19 @@
                         "status":  "Frozen",
                         "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
                         "freeze_mode":  "freeze_reboot"
+                    },
+                    {
+                        "kernel":  "4.19.191-g5048da07dcbc-dirty",
+                        "vermagic":  "4.19.191-g5048da07dcbc-dirty SMP preempt mod_unload modversions aarch64",
+                        "variant":  "paradise",
+                        "label":  "4.19.191e",
+                        "file":  "paradise/4.19.191e.ko",
+                        "sha256":  "979fb83a9601f89d725f139161a9dfda294e1a114055564bc723f1316bc8c96e",
+                        "size":  147980,
+                        "uploaded_at":  "2026-12-08T15:19:19Z",
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     }
                 ],
     "kill_reboot_drivers":  [
