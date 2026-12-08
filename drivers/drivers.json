@@ -1,8 +1,8 @@
 {
     "schema":  1,
     "count":  24,
-    "generated_at":  "2026-12-08T15:41:32Z",
-    "updated":  "2026-12-08T15:41:32Z",
+    "generated_at":  "2026-12-08T16:05:40Z",
+    "updated":  "2026-12-08T16:05:40Z",
     "drivers":  [
                     {
                         "kernel":  "4.9.337-DaisyForGaming",
@@ -213,19 +213,6 @@
                         "freeze_mode":  ""
                     },
                     {
-                        "kernel":  "4.19.191+",
-                        "vermagic":  "4.19.191+ SMP preempt mod_unload modversions aarch64",
-                        "variant":  "paradise",
-                        "label":  "4.19.191+",
-                        "file":  "paradise/4.19.191a.ko",
-                        "sha256":  "e21a2cfcdfee9260010110574fb1242d5eb2d7d45c98f331e9f5f23ce3b93189",
-                        "size":  146644,
-                        "uploaded_at":  "2026-12-07T13:47:24Z",
-                        "status":  "Active",
-                        "freeze_reason":  "",
-                        "freeze_mode":  ""
-                    },
-                    {
                         "kernel":  "4.14.190-perf-g7da93debc0ee",
                         "vermagic":  "4.14.190-perf-g7da93debc0ee SMP preempt mod_unload modversions aarch64",
                         "variant":  "paradise",
@@ -312,6 +299,19 @@
                         "sha256":  "917f631a444e7a7b593dadb86d0b74548bcb4a31f6fba4afcc19aa5379b10426",
                         "size":  154740,
                         "uploaded_at":  "2026-12-08T15:41:32Z",
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
+                    },
+                    {
+                        "kernel":  "4.19.191+",
+                        "vermagic":  "4.19.191+ SMP preempt mod_unload modversions aarch64",
+                        "variant":  "paradise",
+                        "label":  "4.19.191+",
+                        "file":  "paradise/4.19.191a.ko",
+                        "sha256":  "2f2b93027e55cffe6587142b4e0807599fb86f84b8373b0ec0793c72c76c1ee4",
+                        "size":  154740,
+                        "uploaded_at":  "2026-12-08T16:05:40Z",
                         "status":  "Active",
                         "freeze_reason":  "",
                         "freeze_mode":  ""
