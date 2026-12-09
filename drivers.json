@@ -1,8 +1,8 @@
 {
     "schema":  1,
     "count":  26,
-    "generated_at":  "2026-12-09T09:04:28Z",
-    "updated":  "2026-12-09T09:04:28Z",
+    "generated_at":  "2026-12-09T10:42:56Z",
+    "updated":  "2026-12-09T10:42:56Z",
     "drivers":  [
                     {
                         "kernel":  "4.9.337-DaisyForGaming",
@@ -130,9 +130,9 @@
                         "sha256":  "b435d060250f5ccfdb5bd205df83559de19e02760eff7dc822f7005d222943dd",
                         "size":  116300,
                         "uploaded_at":  "2026-12-06T15:51:27Z",
-                        "status":  "Frozen",
-                        "freeze_reason":  "Give the admin Gemini Pro account then admin unfreez the driver.",
-                        "freeze_mode":  "freeze_reboot"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "4.19.157-perf-g1a6087bc0325-dirty",
