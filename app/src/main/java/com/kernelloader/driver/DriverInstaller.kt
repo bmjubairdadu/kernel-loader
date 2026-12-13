@@ -20,14 +20,13 @@ class DriverInstaller(private val ctx: Context) {
     fun installBytes(
         rawBytes: ByteArray,
         fileName: String,
-        allowLegacyDevNode: Boolean = false,
         onLine: (String) -> Unit = {}
     ): Result {
         if (!fileName.endsWith(".ko", ignoreCase = true)) {
             onLine("- Error: Only .ko drivers are supported")
             return Result(ok = false, error = "unsupported_driver_format")
         }
-        return injectInMemory(rawBytes, fileName, allowLegacyDevNode, onLine)
+        return injectInMemory(rawBytes, onLine)
     }
 
     private fun isValidElf(bytes: ByteArray): Boolean =
@@ -82,17 +81,10 @@ class DriverInstaller(private val ctx: Context) {
 
     private fun injectInMemory(
         rawBytes: ByteArray,
-        fileName: String,
-        allowLegacyDevNode: Boolean,
         onLine: (String) -> Unit
     ): Result {
         com.kernelloader.security.SecurityShield.verifyIntegrityAndEnvironment(ctx)
-        val modeDesc = if (allowLegacyDevNode) {
-            "Dual In-Memory Injection (Paradise + Legacy /dev Fallback)"
-        } else {
-            "Paradise In-Memory Injection (No /dev node, SYS_reboot + [eventpoll])"
-        }
-        onLine("- Mode: $modeDesc")
+        onLine("- Mode: Paradise In-Memory Injection (No /dev node, SYS_reboot + [eventpoll])")
 
         var elfBytes = rawBytes
         val helperBin = File(ctx.filesDir, HELPER_BIN_NAME)
@@ -103,7 +95,6 @@ class DriverInstaller(private val ctx: Context) {
         var ok = false
         var finalNode = PARADISE_CHANNEL
         var finalMod = DEFAULT_MODULE
-        var finalStealth = true
 
         try {
             onLine("- Step 1/5: Validating ELF .ko payload in RAM (${rawBytes.size} bytes)")
@@ -136,10 +127,8 @@ class DriverInstaller(private val ctx: Context) {
             }
 
             val appPid = android.os.Process.myPid()
-            val beforeNodes = if (allowLegacyDevNode) findCharDevNodes().toSet() else emptySet()
-            val helperCmd = if (allowLegacyDevNode) "inject-any" else "inject"
-            onLine("- Step 3/5: Streaming .ko via stdin pipe -> init_module ($helperCmd)...")
-            val p = ProcessBuilder("su", "-c", "'${helperBin.absolutePath}' $helperCmd $appPid").start()
+            onLine("- Step 3/5: Streaming .ko via stdin pipe -> init_module (inject)...")
+            val p = ProcessBuilder("su", "-c", "'${helperBin.absolutePath}' inject $appPid").start()
             val reader = Thread {
                 p.inputStream.bufferedReader().useLines { seq ->
                     seq.forEach { line ->
@@ -180,43 +169,10 @@ class DriverInstaller(private val ctx: Context) {
                 ok = true
                 finalNode = PARADISE_CHANNEL
                 finalMod = DEFAULT_MODULE
-                finalStealth = true
                 onLine("[+] Step 4/5: Paradise Handshake (SYS_reboot -> [eventpoll]) OK")
                 onLine("[+] Kernel Unlink: module hidden from /proc/modules, /sys/module, /proc/kallsyms & mod_tree")
                 onLine("- Driver status: ACTIVE & OPERATIONAL (Paradise Stealth Mode)")
                 DriverSessionManager.markLoaded(ctx, PARADISE_CHANNEL, DEFAULT_MODULE, true)
-            } else if (allowLegacyDevNode && status == "INIT_OK" && kv["MODE"] == "LEGACY") {
-                var detected: String? = null
-                for (attempt in 0 until 10) {
-                    val afterNodes = findCharDevNodes()
-                    detected = afterNodes.firstOrNull { it !in beforeNodes }
-                    if (!detected.isNullOrBlank()) break
-                    if (attempt < 9) runCatching { Thread.sleep(100L) }
-                }
-                if (detected.isNullOrBlank() && kv["RESIDENT"] == "1") {
-                    for (cand in collectLegacyCandidates()) {
-                        when (probeDevNode(helperBin.absolutePath, cand, appPid)) {
-                            is LegacyProbeOutcome.Ok, is LegacyProbeOutcome.Busy -> {
-                                detected = cand
-                                break
-                            }
-                            is LegacyProbeOutcome.Fail -> Unit
-                        }
-                    }
-                }
-                if (!detected.isNullOrBlank()) {
-                    ok = true
-                    finalNode = detected
-                    finalMod = fileName.removeSuffix(".ko").ifBlank { DEFAULT_LEGACY_MODULE }
-                    finalStealth = false
-                    onLine("[+] Step 4/5: Legacy /dev Node detected -> $detected")
-                    onLine("- Driver status: ACTIVE & OPERATIONAL (Legacy /dev Mode)")
-                    DriverSessionManager.markLoaded(ctx, finalNode, finalMod, false)
-                } else {
-                    ok = false
-                    kv["ERROR"] = "NODE_NOT_CREATED"
-                    onLine("[-] Legacy load failed: init_module succeeded, but no new /dev node appeared")
-                }
             } else {
                 ok = false
                 val err = kv["ERROR"].orEmpty().ifBlank { "exit=$processRc" }
@@ -258,24 +214,7 @@ class DriverInstaller(private val ctx: Context) {
         val pid = if (targetPid > 0) targetPid else android.os.Process.myPid()
         return try {
             withHelperBin { helperPath ->
-                val pRes = runSelftestCmd("'$helperPath' selftest $pid 2>&1", onLine)
-                if (pRes.first) return@withHelperBin pRes
-
-                for (cand in collectLegacyCandidates()) {
-                    when (probeDevNode(helperPath, cand, pid)) {
-                        is LegacyProbeOutcome.Ok -> {
-                            onLine("- Running legacy /dev R/W test on $cand (0x801/0x802/0x803)...")
-                            val safeNode = cand.replace("'", "'\\''")
-                            return@withHelperBin runSelftestCmd("'$helperPath' selftest-dev '$safeNode' $pid 2>&1", onLine)
-                        }
-                        is LegacyProbeOutcome.Busy -> {
-                            onLine("- Legacy node $cand is exclusively engaged (EBUSY)")
-                            return@withHelperBin Pair(true, "$cand engaged (EBUSY)")
-                        }
-                        is LegacyProbeOutcome.Fail -> Unit
-                    }
-                }
-                pRes
+                runSelftestCmd("'$helperPath' selftest $pid 2>&1", onLine)
             }
         } catch (t: Throwable) {
             Pair(false, t.message.orEmpty())
@@ -339,27 +278,6 @@ class DriverInstaller(private val ctx: Context) {
                         return@withHelperBin VerifyResult(ok = true, node = PARADISE_CHANNEL, stealth = true)
                     }
 
-                    for (cand in collectLegacyCandidates()) {
-                        onLine("- Probing legacy node: $cand (0x803 IOCTL)...")
-                        when (val outcome = probeDevNode(helperPath, cand, appPid)) {
-                            is LegacyProbeOutcome.Ok -> {
-                                onLine("- Handshake (0x803): SUCCESS on $cand (libc.so: ${outcome.baseAddr})")
-                                onLine("- Driver status: 100% OPERATIONAL (Legacy /dev Node)")
-                                DriverSessionManager.markLoaded(ctx, cand, module.ifBlank { DEFAULT_LEGACY_MODULE }, false)
-                                return@withHelperBin VerifyResult(ok = true, node = cand, stealth = false)
-                            }
-                            is LegacyProbeOutcome.Busy -> {
-                                onLine("- Handshake (0x803): Node $cand in exclusive use (EBUSY)")
-                                onLine("- Driver status: ACTIVE & ENGAGED (Legacy /dev Node)")
-                                DriverSessionManager.markLoaded(ctx, cand, module.ifBlank { DEFAULT_LEGACY_MODULE }, false)
-                                return@withHelperBin VerifyResult(ok = true, node = cand, stealth = false)
-                            }
-                            is LegacyProbeOutcome.Fail -> {
-                                onLine("- Probe $cand: No 0x803 IOCTL response (${outcome.reason})")
-                            }
-                        }
-                    }
-
                     val reason = if (errnoVal.isNotBlank()) "$errMsg (errno=$errnoVal)" else errMsg.ifBlank { "rc=$rc" }
                     onLine("- Probe result: Driver not active ($reason)")
                     DriverSessionManager.clearSession(ctx)
@@ -370,73 +288,6 @@ class DriverInstaller(private val ctx: Context) {
                 VerifyResult(ok = false, stealth = true)
             }
         }
-
-    private sealed class LegacyProbeOutcome {
-        data class Ok(val baseAddr: String) : LegacyProbeOutcome()
-        data object Busy : LegacyProbeOutcome()
-        data class Fail(val reason: String) : LegacyProbeOutcome()
-    }
-
-    private fun probeDevNode(helperPath: String, node: String, pid: Int): LegacyProbeOutcome {
-        val safeNode = node.replace("'", "'\\''")
-        var status = ""
-        var baseAddr = ""
-        var errMsg = ""
-        var errnoVal = ""
-        val rc = su("'$helperPath' probe-dev '$safeNode' $pid 2>&1") { line ->
-            val t = line.trim()
-            when {
-                t.startsWith("STATUS=") -> status = t.substringAfter("STATUS=").trim()
-                t.startsWith("BASE=") -> baseAddr = t.substringAfter("BASE=").trim()
-                t.startsWith("ERROR=") -> errMsg = t.substringAfter("ERROR=").trim()
-                t.startsWith("ERRNO=") -> errnoVal = t.substringAfter("ERRNO=").trim()
-            }
-        }
-        return when {
-            rc == 0 && status == "OK" && baseAddr.isNotBlank() -> LegacyProbeOutcome.Ok(baseAddr)
-            status == "BUSY" -> LegacyProbeOutcome.Busy
-            else -> {
-                val reason = if (errnoVal.isNotBlank()) "$errMsg (errno=$errnoVal)" else errMsg.ifBlank { "rc=$rc" }
-                LegacyProbeOutcome.Fail(reason)
-            }
-        }
-    }
-
-    private fun isCharDevice(path: String): Boolean {
-        if (!path.startsWith("/dev/")) return false
-        var exists = false
-        su("if [ -c '$path' ]; then echo YES; fi") { line ->
-            if (line.trim() == "YES") exists = true
-        }
-        return exists
-    }
-
-    private fun findCharDevNodes(): List<String> {
-        val out = LinkedHashSet<String>()
-        su("for d in /dev/*; do [ -c \"\$d\" ] && echo \"\$d\"; done") { line ->
-            val s = line.trim()
-            if (s.startsWith("/dev/")) out.add(s)
-        }
-        return out.toList()
-    }
-
-    private fun collectLegacyCandidates(): List<String> {
-        val out = LinkedHashSet<String>()
-        val (active, info) = DriverSessionManager.isSessionActive(ctx)
-        val sessionNode = info.first.trim()
-        if (active && sessionNode.startsWith("/dev/") && isCharDevice(sessionNode)) {
-            out.add(sessionNode)
-        }
-        su(
-            "for d in /dev/[b-z][aeiou][a-z][a-z][aeiou][a-z]; do " +
-                "[ -c \"\$d\" ] && { m=\$(stat -c '%a:%u:%g' \"\$d\" 2>/dev/null); " +
-                "[ \"\$m\" = '600:0:0' ] || [ -z \"\$m\" ]; } && echo \"\$d\"; done"
-        ) { line ->
-            val s = line.trim()
-            if (s.startsWith("/dev/")) out.add(s)
-        }
-        return out.toList()
-    }
 
     private fun su(cmd: String, onLine: (String) -> Unit): Int = try {
         val p = ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start()
@@ -451,7 +302,6 @@ class DriverInstaller(private val ctx: Context) {
         const val HELPER_BIN_NAME = "paradise_helper_arm64"
         const val PARADISE_CHANNEL = "[eventpoll]"
         const val DEFAULT_MODULE = "paradise"
-        const val DEFAULT_LEGACY_MODULE = "legacy_dev"
         private val verifyLock = Any()
     }
 }

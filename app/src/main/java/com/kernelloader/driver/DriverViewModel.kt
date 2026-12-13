@@ -95,10 +95,10 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
         val appCtx = context ?: getApplication()
         val (active, info) = DriverSessionManager.isSessionActive(appCtx)
         if (active) {
-            val (node, mod, stealth) = info
-            val displayLabel = if (stealth) "Stealth" else mod.ifBlank { DriverInstaller.DEFAULT_MODULE }
+            val (node, _, _) = info
+            val displayLabel = "Stealth"
             driverLoaded.value = true
-            hiddenLoaded.value = stealth
+            hiddenLoaded.value = true
             loadedModuleName.value = displayLabel
             driverModule.value = if (node.isNotBlank() && node != "dynamic") "$displayLabel ($node)" else displayLabel
         } else {
@@ -464,7 +464,7 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                     tlog("Loading driver into kernel...", "CMD")
                     val res = try {
                         withContext(Dispatchers.IO) {
-                            installer.installBytes(driverBytes, cand.file, allowLegacyDevNode = false) { line ->
+                            installer.installBytes(driverBytes, cand.file) { line ->
                                 logFilteredInstallerLine(line)
                             }
                         }
@@ -544,7 +544,7 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                 val installer = DriverInstaller(context)
                 val res = try {
                     withContext(Dispatchers.IO) {
-                        installer.installBytes(driverBytes, entry.file, allowLegacyDevNode = false) { line ->
+                        installer.installBytes(driverBytes, entry.file) { line ->
                             logFilteredInstallerLine(line)
                         }
                     }
@@ -597,19 +597,17 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
     ) {
         if (res.ok) {
             val mod = res.module.ifBlank { DriverInstaller.DEFAULT_MODULE }
-            val node = res.node.trim()
-            val isLegacyNode = node.startsWith("/dev/")
-            val isStealth = !isLegacyNode && (node == DriverInstaller.PARADISE_CHANNEL || res.rawLog.contains("STEALTH=1"))
-            val displayLabel = if (isStealth) "Stealth" else "Legacy"
+            val node = res.node.trim().ifBlank { DriverInstaller.PARADISE_CHANNEL }
+            val displayLabel = "Stealth"
             driverLoaded.value = true
-            hiddenLoaded.value = isStealth
+            hiddenLoaded.value = true
             loadedModuleName.value = displayLabel
-            driverModule.value = if (node.isNotBlank()) "$displayLabel ($node)" else displayLabel
+            driverModule.value = "$displayLabel ($node)"
             DriverSessionManager.markLoaded(
                 getApplication(),
                 node,
                 mod,
-                isStealth,
+                true,
                 driverFile = driverFile,
                 driverSha = driverSha,
                 driverLabel = driverLabel.ifBlank { targetLabel }
@@ -621,13 +619,11 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                 "Loaded: ${driverModule.value}"
             }
             verifyStatus.value = "PASS"
-            verifyDetail.value = if (node.isNotBlank()) "$displayLabel · $node" else displayLabel
-            val stealthText = if (isStealth) "Paradise Stealth Mode" else "Legacy /dev Node"
-            val nodePart = if (node.isNotBlank()) " · Node: $node" else ""
+            verifyDetail.value = "$displayLabel · $node"
             if (res.alreadyLoaded) {
-                tlog("Driver already active ($stealthText$nodePart)", "OK")
+                tlog("Driver already active (Paradise Stealth Mode · Node: $node)", "OK")
             } else {
-                tlog("Driver loaded successfully ($stealthText$nodePart)", "OK")
+                tlog("Driver loaded successfully (Paradise Stealth Mode · Node: $node)", "OK")
             }
         } else {
             driverLoaded.value = false
@@ -729,7 +725,7 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                 val installer = DriverInstaller(context)
                 val res = try {
                     withContext(Dispatchers.IO) {
-                        installer.installBytes(rawBytes.copyOf(), fileName, allowLegacyDevNode = true) { line ->
+                        installer.installBytes(rawBytes.copyOf(), fileName) { line ->
                             logFilteredInstallerLine(line)
                         }
                     }
@@ -902,8 +898,8 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                 }
 
                 val activeNode = vr.node?.takeIf { it.isNotBlank() } ?: DriverInstaller.PARADISE_CHANNEL
-                val displayLabel = if (vr.stealth) "Stealth" else "Legacy"
-                DriverSessionManager.markLoaded(appCtx, activeNode, targetMod, vr.stealth)
+                val displayLabel = "Stealth"
+                DriverSessionManager.markLoaded(appCtx, activeNode, targetMod, true)
 
                 tlog("Running live IOCTL base + R/W test on $activeNode...", "CMD")
                 val (rwOk, detail) = installer.testReadWrite(android.os.Process.myPid()) { line ->
@@ -917,7 +913,7 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                 }
                 withContext(Dispatchers.Main) {
                     driverLoaded.value = true
-                    hiddenLoaded.value = vr.stealth
+                    hiddenLoaded.value = true
                     loadedModuleName.value = displayLabel
                     driverModule.value = "$displayLabel ($activeNode)"
                     if (rwOk) {
@@ -965,14 +961,14 @@ class DriverViewModel(application: Application) : AndroidViewModel(application) 
                     passed = vr.ok
                     if (passed) {
                         val activeNode = vr.node?.takeIf { it.isNotBlank() } ?: DriverInstaller.PARADISE_CHANNEL
-                        val displayLabel = if (vr.stealth) "Stealth" else targetMod
+                        val displayLabel = "Stealth"
                         summaryDetail = "$displayLabel · $activeNode"
-                        DriverSessionManager.markLoaded(app, activeNode, targetMod, vr.stealth)
+                        DriverSessionManager.markLoaded(app, activeNode, targetMod, true)
                         withContext(Dispatchers.Main) {
                             driverLoaded.value = true
-                            hiddenLoaded.value = vr.stealth
+                            hiddenLoaded.value = true
                             loadedModuleName.value = displayLabel
-                            driverModule.value = if (activeNode.isNotBlank()) "$displayLabel ($activeNode)" else displayLabel
+                            driverModule.value = "$displayLabel ($activeNode)"
                         }
                         tlog("Driver verified active ($summaryDetail)", "OK")
                     } else {

@@ -14,8 +14,6 @@ object DeviceReportCollector {
     private val VERMAGIC_KO_CANDIDATES = listOf(
         "/data/adb/kloder/driver.ko",
         "/data/local/tmp/driver.ko",
-        "/data/adb/kloder/driver_rt.ko",
-        "/data/adb/kloder/driver_qx.ko",
         "/vendor/lib/modules/*.ko",
         "/odm/lib/modules/*.ko",
         "/system/lib/modules/*.ko"

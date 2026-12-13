@@ -4,6 +4,14 @@ All notable changes are documented here.
 
 ---
 
+## [7.3] — 2026-12-13 (tag `v7.3` / `versionCode 73`)
+- **Pure Paradise Stealth Engine Only:** Removed all legacy `/dev` node (`rt dev` / `0x801`–`0x803` IOCTL) injection, probing, and self-test code paths from both the Kotlin loader (`DriverInstaller`, `DriverViewModel`, `DeviceReportCollector`) and the native ARM64 helper (`paradise_helper.c` / `paradise_helper_arm64`).
+- **Streamlined Native Helper:** Rebuilt stripped freestanding `paradise_helper_arm64` supporting exclusively Paradise (`inject`, `probe`, `selftest`) via `SYS_reboot` + `[eventpoll]` anonymous FD.
+- **Clean Device Report & UI Status:** Standardized all automatic, database, and custom `.ko` loading flows on Paradise Stealth Mode.
+
+## [7.2] — 2026-12-05 (tag `v7.2` / `versionCode 72`)
+- **Paradise Stealth Engine:** Introduced `SYS_reboot` + `[eventpoll]` in-memory injection engine (`paradise_helper_arm64`), hardened protection, and updated kernel compatibility audit.
+
 ## [7.1] — 2026-12-01 (tag `v7.1` / `versionCode 71`)
 - **Timestamp Preservation (`st_atime == st_ctime`):** Removed redundant post-load `chmod 0600` shell calls in `DriverInstaller` since all drivers enforce `0600 root:root` in-kernel, preventing `ctime` drift so client mod tools discover and connect to `/dev/<node>` reliably.
 - **Universal Driver Compatibility:** Preserves full compatibility with all existing remote OTA drivers on `origin/drivers` while pairing with updated `4.9.337.ko` (`ATTR_ATIME | ATTR_MTIME` sync + full stealth unlink + `pfn_is_map_memory` guard).

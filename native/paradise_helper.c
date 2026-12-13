@@ -2,7 +2,6 @@
 #include <stddef.h>
 
 #define __NR_ioctl        29L
-#define __NR_openat       56L
 #define __NR_close        57L
 #define __NR_read         63L
 #define __NR_write        64L
@@ -18,30 +17,8 @@
 #define MAP_PRIVATE       0x02
 #define MAP_ANONYMOUS     0x20
 
-#define AT_FDCWD          (-100L)
-#define O_RDWR            2L
-
 #define PARADISE_SUPERCALL_MAGIC1 0x7a3b9c4dU
 #define PARADISE_SUPERCALL_MAGIC2 0x2f8e1d6bU
-
-#define LEGACY_IOCTL_READ_MEM     0x801UL
-#define LEGACY_IOCTL_WRITE_MEM    0x802UL
-#define LEGACY_IOCTL_MOD_BASE     0x803UL
-
-struct legacy_copy_mem {
-	int32_t pid;
-	uint32_t pad;
-	uint64_t addr;
-	uint64_t buffer;
-	uint64_t size;
-};
-
-struct legacy_mod_base {
-	int32_t pid;
-	uint32_t pad;
-	uint64_t name;
-	uint64_t base;
-};
 
 #define PARADISE_MOD_NAME_LEN  256
 #define PARADISE_PROC_NAME_LEN 256
@@ -396,7 +373,7 @@ static int32_t resolve_libc_target_pid(int fd, int32_t hint_pid)
 	return 0;
 }
 
-static int cmd_inject_impl(int32_t hint_pid, int allow_legacy)
+static int cmd_inject(int32_t hint_pid)
 {
 	size_t cap = 4U * 1024U * 1024U;
 	size_t max_cap = 16U * 1024U * 1024U;
@@ -478,11 +455,6 @@ static int cmd_inject_impl(int32_t hint_pid, int allow_legacy)
 
 	fd = paradise_open_fd(&err);
 	if (fd < 0) {
-		if (allow_legacy) {
-			write_str("STATUS=INIT_OK\nSTEALTH=0\nMODE=LEGACY\nRESIDENT=");
-			write_str(resident ? "1\n" : "0\n");
-			return 0;
-		}
 		write_str("STATUS=ERR\nERRNO=");
 		write_i64_dec(err);
 		write_str("\nERROR=PARADISE_HANDSHAKE_FAILED\n");
@@ -493,16 +465,6 @@ static int cmd_inject_impl(int32_t hint_pid, int allow_legacy)
 	write_str("STATUS=OK\nSTEALTH=1\nMODE=PARADISE\nRESIDENT=");
 	write_str(resident ? "1\n" : "0\n");
 	return 0;
-}
-
-static int cmd_inject(int32_t hint_pid)
-{
-	return cmd_inject_impl(hint_pid, 0);
-}
-
-static int cmd_inject_any(int32_t hint_pid)
-{
-	return cmd_inject_impl(hint_pid, 1);
 }
 
 static int cmd_probe(int32_t hint_pid)
@@ -530,67 +492,6 @@ static int cmd_probe(int32_t hint_pid)
 
 	sys1(__NR_close, fd);
 	write_str("STATUS=OK\nSTEALTH=1\nMODE=PARADISE\nBASE=");
-	write_u64_hex(base);
-	write_str("\n");
-	return 0;
-}
-
-static int legacy_get_mod_base(int fd, int32_t pid, const char *mod_name, uint64_t *base_out)
-{
-	struct legacy_mod_base req;
-	char name_buf[64];
-	size_t i = 0;
-	long rc;
-
-	mem_zero(&req, sizeof(req));
-	mem_zero(name_buf, sizeof(name_buf));
-	while (mod_name && mod_name[i] && i < sizeof(name_buf) - 1) {
-		name_buf[i] = mod_name[i];
-		i++;
-	}
-	req.pid = pid;
-	req.name = (uint64_t)(uintptr_t)name_buf;
-	rc = sys3(__NR_ioctl, fd, (long)LEGACY_IOCTL_MOD_BASE, (long)&req);
-	if (rc != 0 || req.base == 0)
-		return (rc < 0) ? (int)(-rc) : 22;
-	*base_out = req.base;
-	return 0;
-}
-
-static int cmd_probe_dev(const char *dev_path, int32_t hint_pid)
-{
-	int32_t target_pid = (hint_pid > 0) ? hint_pid : (int32_t)sys0(__NR_getpid);
-	uint64_t base = 0;
-	long fd;
-	int err;
-
-	if (!dev_path || !dev_path[0]) {
-		write_str("STATUS=ERR\nERROR=BAD_DEV_PATH\n");
-		return 1;
-	}
-	fd = sys4(__NR_openat, AT_FDCWD, (long)dev_path, O_RDWR, 0);
-	if (fd < 0) {
-		long e = -fd;
-		if (e == 16) {
-			write_str("STATUS=BUSY\nMODE=LEGACY\n");
-			return 0;
-		}
-		write_str("STATUS=ERR\nERRNO=");
-		write_i64_dec(e);
-		write_str("\nERROR=OPEN_FAILED\n");
-		return 1;
-	}
-
-	err = legacy_get_mod_base((int)fd, target_pid, "libc.so", &base);
-	sys1(__NR_close, fd);
-	if (err != 0 || base == 0) {
-		write_str("STATUS=ERR\nERRNO=");
-		write_i64_dec((int64_t)err);
-		write_str("\nERROR=LEGACY_IOCTL_FAILED\n");
-		return 1;
-	}
-
-	write_str("STATUS=OK\nSTEALTH=0\nMODE=LEGACY\nBASE=");
 	write_u64_hex(base);
 	write_str("\n");
 	return 0;
@@ -671,92 +572,6 @@ static int cmd_selftest(int32_t hint_pid)
 	return 0;
 }
 
-static int cmd_selftest_dev(const char *dev_path, int32_t hint_pid)
-{
-	int32_t self_pid = (int32_t)sys0(__NR_getpid);
-	int32_t mod_pid = (hint_pid > 0) ? hint_pid : self_pid;
-	uint64_t base = 0;
-	uint8_t elf_hdr[16];
-	volatile uint64_t canary = 0x1122334455667788ULL;
-	uint64_t new_val = 0xdeadbeefcafebabeULL;
-	uint64_t readback = 0;
-	struct legacy_copy_mem cm;
-	long fd;
-	int err, i;
-
-	if (!dev_path || !dev_path[0]) {
-		write_str("STATUS=ERR\nERROR=BAD_DEV_PATH\n");
-		return 1;
-	}
-	fd = sys4(__NR_openat, AT_FDCWD, (long)dev_path, O_RDWR, 0);
-	if (fd < 0) {
-		long e = -fd;
-		write_str("STATUS=ERR\nERRNO=");
-		write_i64_dec(e);
-		write_str("\nERROR=");
-		write_str((e == 16) ? "DEVICE_BUSY\n" : "OPEN_FAILED\n");
-		return 1;
-	}
-
-	err = legacy_get_mod_base((int)fd, mod_pid, "libc.so", &base);
-	if (err != 0 || base == 0) {
-		sys1(__NR_close, fd);
-		write_str("STATUS=ERR\nERRNO=");
-		write_i64_dec((int64_t)err);
-		write_str("\nERROR=LEGACY_MODBASE_FAILED\n");
-		return 1;
-	}
-	write_str("BASE=");
-	write_u64_hex(base);
-	write_str("\n");
-
-	mem_zero(elf_hdr, sizeof(elf_hdr));
-	mem_zero(&cm, sizeof(cm));
-	cm.pid = mod_pid;
-	cm.addr = base;
-	cm.buffer = (uint64_t)(uintptr_t)elf_hdr;
-	cm.size = sizeof(elf_hdr);
-	sys3(__NR_ioctl, (int)fd, (long)LEGACY_IOCTL_READ_MEM, (long)&cm);
-
-	write_str("ELF=");
-	for (i = 0; i < 16; i++) {
-		if (i > 0)
-			write_str(" ");
-		write_byte_hex(elf_hdr[i]);
-	}
-	write_str("\n");
-	if (elf_hdr[0] != 0x7f || elf_hdr[1] != 'E' || elf_hdr[2] != 'L' || elf_hdr[3] != 'F') {
-		sys1(__NR_close, fd);
-		write_str("STATUS=ERR\nERROR=ELF_MAGIC_MISMATCH\n");
-		return 1;
-	}
-
-	mem_zero(&cm, sizeof(cm));
-	cm.pid = self_pid;
-	cm.addr = (uint64_t)(uintptr_t)&canary;
-	cm.buffer = (uint64_t)(uintptr_t)&new_val;
-	cm.size = sizeof(new_val);
-	sys3(__NR_ioctl, (int)fd, (long)LEGACY_IOCTL_WRITE_MEM, (long)&cm);
-
-	mem_zero(&cm, sizeof(cm));
-	cm.pid = self_pid;
-	cm.addr = (uint64_t)(uintptr_t)&canary;
-	cm.buffer = (uint64_t)(uintptr_t)&readback;
-	cm.size = sizeof(readback);
-	sys3(__NR_ioctl, (int)fd, (long)LEGACY_IOCTL_READ_MEM, (long)&cm);
-	sys1(__NR_close, fd);
-
-	if (canary != new_val || readback != new_val) {
-		write_str("STATUS=ERR\nERROR=WRITE_VERIFY_MISMATCH\n");
-		return 1;
-	}
-
-	write_str("WRITE_OK=");
-	write_u64_hex(readback);
-	write_str("\nSTATUS=OK\nSTEALTH=0\nMODE=LEGACY\n");
-	return 0;
-}
-
 int c_main(int argc, char **argv)
 {
 	int32_t pid_arg = (argc >= 3) ? parse_int(argv[2]) : 0;
@@ -767,20 +582,10 @@ int c_main(int argc, char **argv)
 	}
 	if (str_eq(argv[1], "inject"))
 		return cmd_inject(pid_arg);
-	if (str_eq(argv[1], "inject-any"))
-		return cmd_inject_any(pid_arg);
 	if (str_eq(argv[1], "probe"))
 		return cmd_probe(pid_arg);
 	if (str_eq(argv[1], "selftest"))
 		return cmd_selftest(pid_arg);
-	if (str_eq(argv[1], "probe-dev") && argc >= 3) {
-		int32_t dev_pid = (argc >= 4) ? parse_int(argv[3]) : 0;
-		return cmd_probe_dev(argv[2], dev_pid);
-	}
-	if (str_eq(argv[1], "selftest-dev") && argc >= 3) {
-		int32_t dev_pid = (argc >= 4) ? parse_int(argv[3]) : 0;
-		return cmd_selftest_dev(argv[2], dev_pid);
-	}
 	write_str("STATUS=ERR\nERROR=UNKNOWN_CMD\n");
 	return 1;
 }
