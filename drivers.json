@@ -1,8 +1,8 @@
 {
     "schema":  1,
     "count":  27,
-    "generated_at":  "2026-12-13T04:58:58Z",
-    "updated":  "2026-12-13T04:58:58Z",
+    "generated_at":  "2026-12-13T05:03:54Z",
+    "updated":  "2026-12-13T05:03:54Z",
     "drivers":  [
                     {
                         "kernel":  "4.9.337-DaisyForGaming",
@@ -13,9 +13,9 @@
                         "sha256":  "bd9076d001c9b3fe952e0327664799fa2a8036251a2d4755b62637b2f96885ca",
                         "size":  136676,
                         "uploaded_at":  "2026-12-13T04:48:59Z",
-                        "status":  "Frozen",
-                        "freeze_reason":  "Payment pending. Please clear your payment and contact the developer to unfreeze your driver.",
-                        "freeze_mode":  "freeze_reboot"
+                        "status":  "Active",
+                        "freeze_reason":  "",
+                        "freeze_mode":  ""
                     },
                     {
                         "kernel":  "4.9.309-Chidori-Kernel",
