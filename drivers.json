@@ -1,8 +1,8 @@
 {
     "schema": 1,
-    "count": 29,
-    "generated_at": "2026-12-15T10:11:00Z",
-    "updated": "2026-12-15T10:11:00Z",
+    "count": 30,
+    "generated_at": "2026-12-15T10:46:56Z",
+    "updated": "2026-12-15T10:46:56Z",
     "drivers": [
         {
             "kernel": "4.9.337-DaisyForGaming",
@@ -381,6 +381,21 @@
             "device": "Infinix X680B (mt6765)",
             "model": "Infinix X680B",
             "uploaded_at": "2026-12-15T10:11:00Z",
+            "status": "Active",
+            "freeze_reason": "",
+            "freeze_mode": ""
+        },
+        {
+            "kernel": "4.19.191-00599-ga938e9a36bef-dirty",
+            "vermagic": "4.19.191-00599-ga938e9a36bef-dirty SMP preempt mod_unload modversions aarch64",
+            "variant": "paradise",
+            "label": "4.19.191g",
+            "file": "paradise/4.19.191g.ko",
+            "sha256": "1b5ddaf71efa4a9d0b44f383fd91c8d303d4b76023ff5edeebdecd426908251b",
+            "size": 110660,
+            "device": "Infinix X669C (mt6765)",
+            "model": "Infinix X669C",
+            "uploaded_at": "2026-12-15T10:46:56Z",
             "status": "Active",
             "freeze_reason": "",
             "freeze_mode": ""
