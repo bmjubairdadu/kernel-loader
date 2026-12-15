@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "count": 33,
-  "generated_at": "2026-12-15T14:24:19Z",
-  "updated": "2026-12-15T14:24:19Z",
+  "generated_at": "2026-12-15T14:36:33Z",
+  "updated": "2026-12-15T14:36:33Z",
   "drivers": [
     {
       "kernel": "4.9.337-DaisyForGaming",
@@ -436,11 +436,11 @@
       "variant": "paradise",
       "label": "4.19.191g",
       "file": "paradise/4.19.191g.ko",
-      "sha256": "3f84644440dc3594df5630b7ed6c81f32b726d214c06d89ee149b54934c2ff16",
-      "size": 110660,
+      "sha256": "042f58766e572647787a635307112570d6d0d38c52f5ca77bcaab5b17b6a3b08",
+      "size": 110196,
       "device": "Infinix X669C (mt6765)",
       "model": "Infinix X669C",
-      "uploaded_at": "2026-12-15T13:11:53Z",
+      "uploaded_at": "2026-12-15T14:36:33Z",
       "status": "Active",
       "freeze_reason": "",
       "freeze_mode": ""
