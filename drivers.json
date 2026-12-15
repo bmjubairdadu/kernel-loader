@@ -1,8 +1,8 @@
 {
     "schema": 1,
-    "count": 28,
-    "generated_at": "2026-12-15T10:01:40Z",
-    "updated": "2026-12-15T10:01:40Z",
+    "count": 29,
+    "generated_at": "2026-12-15T10:11:00Z",
+    "updated": "2026-12-15T10:11:00Z",
     "drivers": [
         {
             "kernel": "4.9.337-DaisyForGaming",
@@ -366,6 +366,21 @@
             "device": "Redmi 25062RN2DA (creek)",
             "model": "25062RN2DA",
             "uploaded_at": "2026-12-15T10:01:40Z",
+            "status": "Active",
+            "freeze_reason": "",
+            "freeze_mode": ""
+        },
+        {
+            "kernel": "4.9.190+",
+            "vermagic": "4.9.190+ SMP preempt mod_unload modversions aarch64",
+            "variant": "paradise",
+            "label": "4.9.190+",
+            "file": "paradise/4.9.190.ko",
+            "sha256": "12e38d2ae19a8a36f0f073de2c172ae845c96687ab6039a9ba0389b002bbfba7",
+            "size": 103884,
+            "device": "Infinix X680B (mt6765)",
+            "model": "Infinix X680B",
+            "uploaded_at": "2026-12-15T10:11:00Z",
             "status": "Active",
             "freeze_reason": "",
             "freeze_mode": ""
