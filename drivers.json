@@ -1,8 +1,8 @@
 {
     "schema": 1,
     "count": 32,
-    "generated_at": "2026-12-15T11:00:41Z",
-    "updated": "2026-12-15T11:00:41Z",
+    "generated_at": "2026-12-15T11:12:33Z",
+    "updated": "2026-12-15T11:12:33Z",
     "drivers": [
         {
             "kernel": "4.9.337-DaisyForGaming",
@@ -406,11 +406,11 @@
             "variant": "paradise",
             "label": "4.14.186a",
             "file": "paradise/4.14.186a.ko",
-            "sha256": "55c4f84ece5524aa9da12d8868a8e967b8098659d191a312618678ca2cbfa5f7",
-            "size": 113972,
+            "sha256": "32f5e06195719232c2666a452ff51ca5a10ee8db2fbebd8022a25c2103ac0904",
+            "size": 115484,
             "device": "Redmi M2004J19C (mt6768)",
             "model": "M2004J19C",
-            "uploaded_at": "2026-12-15T11:00:41Z",
+            "uploaded_at": "2026-12-15T11:12:33Z",
             "status": "Active",
             "freeze_reason": "",
             "freeze_mode": ""
