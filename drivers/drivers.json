@@ -356,21 +356,6 @@
       "freeze_mode": ""
     },
     {
-      "kernel": "5.15.194-android13-8-00019-gf4321180a397-ab15212794",
-      "vermagic": "5.15.194-android13-8-00019-gf4321180a397-ab15212794 SMP preempt mod_unload modversions aarch64",
-      "variant": "paradise",
-      "label": "5.15.194",
-      "file": "paradise/5.15.194.ko",
-      "sha256": "75664c8146f9c68a6f64be5fa30550b784974fa3920ff0a2945e45ed80ea115a",
-      "size": 198732,
-      "device": "Redmi 25062RN2DA (creek)",
-      "model": "25062RN2DA",
-      "uploaded_at": "2026-12-15T10:01:40Z",
-      "status": "Active",
-      "freeze_reason": "",
-      "freeze_mode": ""
-    },
-    {
       "kernel": "4.9.190+",
       "vermagic": "4.9.190+ SMP preempt mod_unload modversions aarch64",
       "variant": "paradise",
@@ -440,6 +425,21 @@
       "size": 110196,
       "device": "Infinix X669C (mt6765)",
       "model": "Infinix X669C",
+      "uploaded_at": "2026-12-15T14:36:33Z",
+      "status": "Active",
+      "freeze_reason": "",
+      "freeze_mode": ""
+    },
+    {
+      "kernel": "5.15.194-android13-8-00019-gf4321180a397-ab15212794",
+      "vermagic": "5.15.194-android13-8-00019-gf4321180a397-ab15212794 SMP preempt mod_unload modversions aarch64",
+      "variant": "paradise",
+      "label": "5.15.194",
+      "file": "paradise/5.15.194.ko",
+      "sha256": "d78c1960cf061fac61344af807adafc814a43b04d981edb54ce83caec21bde76",
+      "size": 198732,
+      "device": "Redmi 25062RN2DA (creek)",
+      "model": "25062RN2DA",
       "uploaded_at": "2026-12-15T14:36:33Z",
       "status": "Active",
       "freeze_reason": "",
