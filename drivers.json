@@ -1,8 +1,8 @@
 {
     "schema": 1,
-    "count": 30,
-    "generated_at": "2026-12-15T10:46:56Z",
-    "updated": "2026-12-15T10:46:56Z",
+    "count": 32,
+    "generated_at": "2026-12-15T11:00:41Z",
+    "updated": "2026-12-15T11:00:41Z",
     "drivers": [
         {
             "kernel": "4.9.337-DaisyForGaming",
@@ -396,6 +396,36 @@
             "device": "Infinix X669C (mt6765)",
             "model": "Infinix X669C",
             "uploaded_at": "2026-12-15T10:46:56Z",
+            "status": "Active",
+            "freeze_reason": "",
+            "freeze_mode": ""
+        },
+        {
+            "kernel": "4.14.186-perf-00288-ge50377cc3cc4",
+            "vermagic": "4.14.186-perf-00288-ge50377cc3cc4 SMP preempt mod_unload modversions aarch64",
+            "variant": "paradise",
+            "label": "4.14.186a",
+            "file": "paradise/4.14.186a.ko",
+            "sha256": "55c4f84ece5524aa9da12d8868a8e967b8098659d191a312618678ca2cbfa5f7",
+            "size": 113972,
+            "device": "Redmi M2004J19C (mt6768)",
+            "model": "M2004J19C",
+            "uploaded_at": "2026-12-15T11:00:41Z",
+            "status": "Active",
+            "freeze_reason": "",
+            "freeze_mode": ""
+        },
+        {
+            "kernel": "4.14.113-25741823",
+            "vermagic": "4.14.113-25741823 SMP preempt mod_unload modversions aarch64",
+            "variant": "paradise",
+            "label": "4.14.113a",
+            "file": "paradise/4.14.113a.ko",
+            "sha256": "e4bdad9531b1214a4c689d24babf74aa6e8f4083983fcfd5f5de9615030da0d5",
+            "size": 118660,
+            "device": "Samsung SM-M315F (exynos9611)",
+            "model": "SM-M315F",
+            "uploaded_at": "2026-12-15T11:00:41Z",
             "status": "Active",
             "freeze_reason": "",
             "freeze_mode": ""
