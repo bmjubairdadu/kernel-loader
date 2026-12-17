@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "count": 34,
-  "generated_at": "2026-12-17T13:05:35Z",
-  "updated": "2026-12-17T13:05:35Z",
+  "count": 35,
+  "generated_at": "2026-12-17T13:40:35Z",
+  "updated": "2026-12-17T13:40:35Z",
   "drivers": [
     {
       "kernel": "4.9.337-DaisyForGaming",
@@ -442,6 +442,19 @@
       "sha256": "dd581c426206c38504031095b318e4bb0a908c8afddab73fac2189715981706e",
       "size": 106212,
       "uploaded_at": "2026-12-17T12:53:05Z",
+      "status": "Active",
+      "freeze_reason": "",
+      "freeze_mode": ""
+    },
+    {
+      "kernel": "6.1.145-android14-11-gfa939bde48aa",
+      "vermagic": "6.1.145-android14-11-gfa939bde48aa SMP preempt mod_unload modversions vivo aarch64",
+      "variant": "paradise",
+      "label": "6.1.145",
+      "file": "paradise/6.1.145.ko",
+      "sha256": "651f25f1d286f88c77bc633544b0cf86ba4ef5868afd4f18d512df25eab7cdeb",
+      "size": 146764,
+      "uploaded_at": "2026-12-17T13:40:35Z",
       "status": "Active",
       "freeze_reason": "",
       "freeze_mode": ""
