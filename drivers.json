@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "count": 38,
-  "generated_at": "2026-12-18T11:06:10Z",
-  "updated": "2026-12-18T11:06:10Z",
+  "count": 37,
+  "generated_at": "2026-12-18T11:16:46Z",
+  "updated": "2026-12-18T11:16:46Z",
   "drivers": [
     {
       "kernel": "4.9.337-DaisyForGaming",
@@ -322,9 +322,9 @@
       "variant": "paradise",
       "label": "6.6.118",
       "file": "paradise/6.6.118.ko",
-      "sha256": "70dae8d0209836f16406a14e43cf09f4ab0b438730c751df28684fabd5edff3b",
-      "size": 131044,
-      "uploaded_at": "2026-12-17T16:30:46Z",
+      "sha256": "00185f9a860997cb7758bdc19f61175172ee802476c40326ffa34466b5cf20ef",
+      "size": 131100,
+      "uploaded_at": "2026-12-18T11:16:46Z",
       "status": "Active",
       "freeze_reason": "",
       "freeze_mode": ""
@@ -481,19 +481,6 @@
       "sha256": "24161486bb7607db9918a629b7994e47986a866ad887521ea6117a987b142d01",
       "size": 184996,
       "uploaded_at": "2026-12-17T15:30:55Z",
-      "status": "Active",
-      "freeze_reason": "",
-      "freeze_mode": ""
-    },
-    {
-      "kernel": "6.6.118-android15-8-ge56cf6b09cca-ab15511674-4k",
-      "vermagic": "6.6.118-android15-8-ge56cf6b09cca-ab15511674-4k SMP preempt mod_unload modversions aarch64",
-      "variant": "paradise",
-      "label": "6.6.118a",
-      "file": "paradise/6.6.118a.ko",
-      "sha256": "ad2b6f100be3c469d05b891ce37d536b8090e7478ebdad632bcf24d217096979",
-      "size": 131100,
-      "uploaded_at": "2026-12-18T11:06:10Z",
       "status": "Active",
       "freeze_reason": "",
       "freeze_mode": ""
