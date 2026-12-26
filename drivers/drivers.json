@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "count": 52,
-  "generated_at": "2026-12-26T20:37:26Z",
-  "updated": "2026-12-26T20:37:26Z",
+  "generated_at": "2026-12-26T20:40:44Z",
+  "updated": "2026-12-26T20:40:44Z",
   "drivers": [
     {
       "kernel": "4.9.337-DaisyForGaming",
@@ -14,7 +14,7 @@
       "size": 136676,
       "uploaded_at": "2026-12-13T04:48:59Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -27,7 +27,7 @@
       "size": 82484,
       "uploaded_at": "2026-12-05T16:29:26Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -40,7 +40,7 @@
       "size": 88932,
       "uploaded_at": "2026-12-05T16:51:00Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -53,7 +53,7 @@
       "size": 82820,
       "uploaded_at": "2026-12-06T08:04:28Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -66,7 +66,7 @@
       "size": 112452,
       "uploaded_at": "2026-12-06T10:54:03Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -79,7 +79,7 @@
       "size": 120932,
       "uploaded_at": "2026-12-06T11:31:59Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -92,7 +92,7 @@
       "size": 122916,
       "uploaded_at": "2026-12-06T12:35:06Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -105,7 +105,7 @@
       "size": 131348,
       "uploaded_at": "2026-12-06T13:16:55Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -118,7 +118,7 @@
       "size": 116324,
       "uploaded_at": "2026-12-06T14:08:47Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -131,7 +131,7 @@
       "size": 116300,
       "uploaded_at": "2026-12-06T15:51:27Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -144,7 +144,7 @@
       "size": 115356,
       "uploaded_at": "2026-12-06T18:03:34Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -157,7 +157,7 @@
       "size": 172612,
       "uploaded_at": "2026-12-06T18:50:46Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -170,7 +170,7 @@
       "size": 171716,
       "uploaded_at": "2026-12-06T19:30:41Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -183,7 +183,7 @@
       "size": 188556,
       "uploaded_at": "2026-12-07T09:38:20Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -196,7 +196,7 @@
       "size": 199628,
       "uploaded_at": "2026-12-07T18:47:49Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -209,7 +209,7 @@
       "size": 198108,
       "uploaded_at": "2026-12-07T13:26:58Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -222,7 +222,7 @@
       "size": 173724,
       "uploaded_at": "2026-12-07T17:18:09Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -235,7 +235,7 @@
       "size": 137972,
       "uploaded_at": "2026-12-07T05:05:58Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -248,7 +248,7 @@
       "size": 150340,
       "uploaded_at": "2026-12-07T05:47:24Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -261,7 +261,7 @@
       "size": 167316,
       "uploaded_at": "2026-12-07T06:12:58Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -274,7 +274,7 @@
       "size": 160884,
       "uploaded_at": "2026-12-07T17:07:49Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -287,7 +287,7 @@
       "size": 213884,
       "uploaded_at": "2026-12-07T20:59:57Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -300,7 +300,7 @@
       "size": 161244,
       "uploaded_at": "2026-12-09T06:28:17Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -313,7 +313,7 @@
       "size": 154564,
       "uploaded_at": "2026-12-08T16:45:01Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -326,7 +326,7 @@
       "size": 131100,
       "uploaded_at": "2026-12-18T11:16:46Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -339,7 +339,7 @@
       "size": 159316,
       "uploaded_at": "2026-12-08T19:03:42Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -352,7 +352,7 @@
       "size": 88956,
       "uploaded_at": "2026-12-17T12:20:09Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -365,7 +365,7 @@
       "size": 103884,
       "uploaded_at": "2026-12-15T10:11:00Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -378,7 +378,7 @@
       "size": 91572,
       "uploaded_at": "2026-12-19T11:50:26Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -391,7 +391,7 @@
       "size": 95756,
       "uploaded_at": "2026-12-18T10:23:25Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -404,7 +404,7 @@
       "size": 181788,
       "uploaded_at": "2026-12-16T06:50:36Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -417,7 +417,7 @@
       "size": 109532,
       "uploaded_at": "2026-12-15T17:15:29Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -430,7 +430,7 @@
       "size": 116796,
       "uploaded_at": "2026-12-15T18:02:38Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -443,7 +443,7 @@
       "size": 106212,
       "uploaded_at": "2026-12-17T12:53:05Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -456,7 +456,7 @@
       "size": 146764,
       "uploaded_at": "2026-12-17T13:40:35Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -469,7 +469,7 @@
       "size": 94156,
       "uploaded_at": "2026-12-17T14:42:01Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -482,7 +482,7 @@
       "size": 184996,
       "uploaded_at": "2026-12-17T15:30:55Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -495,7 +495,7 @@
       "size": 184180,
       "uploaded_at": "2026-12-18T11:33:42Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -508,7 +508,7 @@
       "size": 94156,
       "uploaded_at": "2026-12-18T12:14:52Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -521,7 +521,7 @@
       "size": 102700,
       "uploaded_at": "2026-12-19T12:40:18Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -534,7 +534,7 @@
       "size": 122444,
       "uploaded_at": "2026-12-20T14:01:17Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -547,7 +547,7 @@
       "size": 107572,
       "uploaded_at": "2026-12-26T19:15:30Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -560,7 +560,7 @@
       "size": 91572,
       "uploaded_at": "2026-12-20T18:08:19Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -573,7 +573,7 @@
       "size": 196396,
       "uploaded_at": "2026-12-21T13:36:24Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -586,7 +586,7 @@
       "size": 93876,
       "uploaded_at": "2026-12-21T15:26:33Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -599,7 +599,7 @@
       "size": 129404,
       "uploaded_at": "2026-12-21T18:20:33Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -612,7 +612,7 @@
       "size": 111372,
       "uploaded_at": "2026-12-22T10:55:19Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -625,7 +625,7 @@
       "size": 150108,
       "uploaded_at": "2026-12-25T17:13:56Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -638,7 +638,7 @@
       "size": 142252,
       "uploaded_at": "2026-12-25T17:53:11Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -651,7 +651,7 @@
       "size": 105668,
       "uploaded_at": "2026-12-25T18:11:33Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -664,7 +664,7 @@
       "size": 143044,
       "uploaded_at": "2026-12-25T19:18:00Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     },
     {
@@ -677,7 +677,7 @@
       "size": 180724,
       "uploaded_at": "2026-12-26T18:18:20Z",
       "status": "Frozen",
-      "freeze_reason": "Driver database revoked due to leak. Please update to the latest version.",
+      "freeze_reason": "Server is currently down for maintenance. Please wait patiently.",
       "freeze_mode": "freeze_reboot"
     }
   ],
